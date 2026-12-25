@@ -28,7 +28,7 @@ export default function Hero() {
         </div>
         <div className="proof">
           <span><b>10</b><small>hari jadi</small></span>
-          <span><b>100%</b><small>custom design</small></span>
+          <span><b>100%</b><small>desain custom</small></span>
         </div>
       </div>
 

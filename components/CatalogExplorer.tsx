@@ -50,7 +50,7 @@ export default function CatalogExplorer() {
               <span className="product-overlay"><b>Lihat detail</b><em>↗</em></span>
             </button>
             <div className="product-meta">
-              <div><b>{item.name}</b><small>Warna, logo, nama, nomor bisa dicustom</small></div>
+              <div><b>{item.name}</b><small>Warna, logo, nama, nomor bisa di-custom</small></div>
               <a href={orderLink(item)} onClick={(e) => e.stopPropagation()} aria-label={`Pesan desain ${item.name} lewat WhatsApp`}>↗</a>
             </div>
           </article>

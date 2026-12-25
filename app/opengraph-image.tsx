@@ -41,7 +41,7 @@ export default async function Image() {
           </div>
           <div style={{ display: "flex", flexDirection: "column", borderLeft: "2px solid #c52a43", paddingLeft: "20px" }}>
             <div style={{ fontSize: "48px", fontWeight: "700", color: "#fff" }}>100%</div>
-            <div style={{ fontSize: "16px", color: "#888" }}>custom design</div>
+            <div style={{ fontSize: "16px", color: "#888" }}>desain custom</div>
           </div>
         </div>
       </div>

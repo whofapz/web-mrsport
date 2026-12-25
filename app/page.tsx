@@ -18,8 +18,8 @@ const testimonials = [
 const faqs = [
   { q: "Berapa lama produksi jersey?", a: "Rata-rata 10 hari kerja setelah desain disetujui dan DP masuk. Untuk jumlah besar atau musim ramai, admin akan menginformasikan estimasi pastinya." },
   { q: "Minimal pesan berapa pcs?", a: "Minimal 12 pcs. Setiap pesanan minimal 12 pcs mendapat gratis 1 pcs." },
-  { q: "Bisa request desain sendiri?", a: "Bisa. Kirim referensi, logo, atau sket sederhana. Tim desain akan membuatkan mockup untuk disetujui sebelum produksi." },
-  { q: "Bahan apa yang dipakai?", a: "Dry-fit, Milano, dan Benzema. Semua cocok untuk berbagai kebutuhan jersey. Admin akan memberi rekomendasi bahan sesuai budget dan kebutuhan tim." },
+  { q: "Bisa meminta desain sendiri?", a: "Bisa. Kirim referensi, logo, atau sketsa sederhana. Tim desain akan membuatkan mockup untuk disetujui sebelum produksi." },
+  { q: "Bahan apa yang digunakan?", a: "Dry-fit, Milano, dan Benzema. Semua cocok untuk berbagai kebutuhan jersey. Admin akan memberi rekomendasi bahan sesuai anggaran dan kebutuhan tim." },
   { q: "Bisa kirim ke luar Jogja?", a: "Bisa, pengiriman ke seluruh Indonesia. Ongkir menyesuaikan alamat dan berat paket." },
 ];
 
@@ -39,7 +39,7 @@ export default function Home() {
               <p className="eyebrow">01 — The lookbook</p>
               <h2>Cari yang cocok<br /><em>untuk tim kamu.</em></h2>
             </div>
-            <div className="section-intro"><span className="section-count">{catalog.length}</span><p>Base desain yang bisa jadi milik penuh tim. Warna, logo, nama punggung, nomor—semua sesuai cerita kamu.</p></div>
+            <div className="section-intro"><span className="section-count">{catalog.length}</span><p>Pilih desain dasar untuk tim kamu. Sesuaikan warna, logo, nama, dan nomor agar cocok dengan cerita tim.</p></div>
           </div>
         </Reveal>
 
@@ -77,7 +77,7 @@ export default function Home() {
         </Reveal>
         <Reveal delay={120}>
           <div className="manifesto-copy">
-            <p>Jersey terbaik bukan yang paling ramai. Tapi yang bikin semua orang di dalamnya merasa: <strong>ini tim gue.</strong></p>
+            <p>Jersey terbaik bukan yang paling ramai. Tapi yang bikin semua orang di dalamnya merasa: <strong>ini tim kami.</strong></p>
             <a className="text-link" href={wa}>Mulai dari cerita tim kamu <b>↗</b></a>
           </div>
         </Reveal>
@@ -103,7 +103,7 @@ export default function Home() {
             <p>Kamu dapat partner yang paham: jersey bukan cuma baju. Ini hal yang kamu pakai bareng saat jatuh dan saat menang.</p>
             <div className="feature-list">
               <div><b>01</b><span><strong>10 hari kerja</strong><small>Deadline jelas. Update rutin. Tidak ada tebak-tebakan.</small></span></div>
-              <div><b>02</b><span><strong>Desain tanpa batas</strong><small>Mulai dari sket, referensi, atau cuma vibes. Kami bantu wujudkan.</small></span></div>
+              <div><b>02</b><span><strong>Desain tanpa batas</strong><small>Mulai dari sketsa, referensi, atau cuma vibes. Kami bantu wujudkan.</small></span></div>
               <div><b>03</b><span><strong>Printing sublimasi tajam</strong><small>Warna awet. Detail hidup. Tahan cuci berkali-kali.</small></span></div>
               <div><b>04</b><span><strong>Minimal 12 pcs dapat bonus</strong><small>Tim kecil atau besar, sama-sama dilayani serius.</small></span></div>
             </div>
@@ -136,7 +136,7 @@ export default function Home() {
           <div className="section-head">
             <div>
               <p className="eyebrow">05 — Penawaran custom jersey</p>
-              <h2>Pesan rame-rame.<br /><em>Untungnya bareng.</em></h2>
+              <h2>Pesan bersama.<br /><em>Untung bersama.</em></h2>
             </div>
             <div className="section-intro"><p>Desain gratis untuk semua pesanan. Makin banyak pesanan, makin banyak yang kamu bawa pulang.</p></div>
           </div>
@@ -206,7 +206,7 @@ export default function Home() {
       <section className="cta">
         <p className="eyebrow">Siap turun dengan identitas sendiri?</p>
         <h2>Mulai dari satu<br /><em>chat.</em></h2>
-        <p>Tim kamu. Cerita kamu. Jersey yang bener-bener milik kamu.</p>
+        <p>Tim kamu. Cerita kamu. Jersey yang benar-benar milik kamu.</p>
         <div className="actions-cta">
           <a className="button light" href={wa}>Chat sekarang <b>↗</b></a>
           <Link className="button outline-light" href="/katalog">Lihat katalog</Link>

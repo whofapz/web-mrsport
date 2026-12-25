@@ -16,13 +16,6 @@ export default function PartnerPage() {
       <PageHero kicker="Partner & klien" title="Kerja bareng," accent="tumbuh bareng." text="Terbuka untuk reseller, EO, sekolah, instansi, dan tim yang butuh partner produksi konsisten. Bukan cuma supplier, tapi partner yang paham deadline kamu sama pentingnya dengan kualitas." />
       <section className="section">
         <div className="card-grid">{perks.map(([title, text], i) => <article className="info-card" key={title}><span className="num">0{i + 1}</span><b>{title}</b><p>{text}</p></article>)}</div>
-        <div style={{ marginTop: 80 }}>
-          <p className="eyebrow">Klien & partner</p>
-          <div className="partner-grid">
-            {["Tim Kampus", "Tim Kampung", "Sekolah", "Instansi", "EO Event", "Perusahaan"].map((c) => <div key={c} className="partner-tile"><span>LOGO PLACEHOLDER</span><b>{c}</b></div>)}
-          </div>
-          <p className="fine-print" style={{ marginTop: 20 }}>Ganti kotak ini dengan logo klien yang sudah memberi izin. Jangan memakai logo klub atau brand tanpa persetujuan.</p>
-        </div>
         <div style={{ marginTop: 50 }}><a className="button primary" href={whatsappUrl("Halo MR Sport, saya mau tanya program reseller/partner.")}>Ajukan kerja sama <b>↗</b></a></div>
       </section>
     </main>
