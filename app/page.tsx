@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { whatsappUrl } from "@/config/site";
 import Hero from "@/components/Hero";
 import Jersey from "@/components/Jersey";
@@ -6,11 +7,11 @@ import Reveal from "@/components/Reveal";
 import { catalog } from "@/data/catalog";
 
 const wa = whatsappUrl("Halo MR Sport, saya ingin konsultasi jersey custom.");
-const featured = catalog.filter((item) => ["rift-01", "pressure", "northside"].includes(item.id));
+const featured = catalog.slice(0, 3);
 
 const testimonials = [
-  { quote: "Kami pesan 18 jersey futsal, mockup direvisi dua kali sampai pas. Datang tepat waktu sebelum turnamen kampus.", name: "Tim Futsal Kampus", city: "Sleman" },
-  { quote: "Desainnya dibantu sampai jadi. Bahan adem, printing tidak pecah setelah sering dicuci.", name: "Tim Sepak Bola Kampung", city: "Bantul" },
+  { quote: "Kami pesan 18 jersey, mockup direvisi dua kali sampai pas. Datang tepat waktu sebelum turnamen kampus.", name: "Tim Kampus", city: "Sleman" },
+  { quote: "Desainnya dibantu sampai jadi. Bahan adem, printing tidak pecah setelah sering dicuci.", name: "Tim Kampung", city: "Bantul" },
   { quote: "Order mendadak buat event sekolah, tetap selesai sesuai janji. Komunikasinya enak.", name: "OSIS SMA", city: "Bantul" },
 ];
 
@@ -18,7 +19,7 @@ const faqs = [
   { q: "Berapa lama produksi jersey?", a: "Rata-rata 10 hari kerja setelah desain disetujui dan DP masuk. Untuk jumlah besar atau musim ramai, admin akan menginformasikan estimasi pastinya." },
   { q: "Minimal pesan berapa pcs?", a: "Minimal 12 pcs. Setiap pesanan minimal 12 pcs mendapat gratis 1 pcs." },
   { q: "Bisa request desain sendiri?", a: "Bisa. Kirim referensi, logo, atau sket sederhana. Tim desain akan membuatkan mockup untuk disetujui sebelum produksi." },
-  { q: "Bahan apa yang dipakai?", a: "Dry-fit, Milano, dan Benzema. Semua cocok untuk sepak bola dan futsal. Admin akan memberi rekomendasi bahan sesuai budget dan kebutuhan tim." },
+  { q: "Bahan apa yang dipakai?", a: "Dry-fit, Milano, dan Benzema. Semua cocok untuk berbagai kebutuhan jersey. Admin akan memberi rekomendasi bahan sesuai budget dan kebutuhan tim." },
   { q: "Bisa kirim ke luar Jogja?", a: "Bisa, pengiriman ke seluruh Indonesia. Ongkir menyesuaikan alamat dan berat paket." },
 ];
 
@@ -45,10 +46,14 @@ export default function Home() {
         <div className="featured-grid">
           {featured.map((item, i) => (
             <Reveal key={item.id} delay={i * 90} className={i === 0 ? "featured-first" : ""}>
-              <Link className="product product-featured" href="/katalog">
+              <Link className="product product-featured product-hover" href="/katalog">
                 <div className="product-visual">
-                  <Jersey base={item.base} accent={item.accent} ink={item.ink} pattern={item.pattern} name={item.name.split(" ")[0]} number={item.number} />
-                  <span className="product-index">{item.category}</span>
+                  {item.image ? (
+                    <Image src={item.image} alt={`Jersey ${item.name}`} fill sizes="(max-width: 800px) 100vw, 40vw" style={{ objectFit: "contain" }} />
+                  ) : (
+                    <Jersey base={item.base} accent={item.accent} ink={item.ink} pattern={item.pattern} name={item.name.split(" ")[0]} number={item.number} />
+                  )}
+                  <span className="product-index">0{i + 1}</span>
                   <span className="product-overlay"><b>Lihat detail</b><em>↗</em></span>
                 </div>
                 <div className="product-meta"><div><b>{item.name}</b><small>{item.note}</small></div><span className="product-arrow">↗</span></div>
@@ -82,11 +87,13 @@ export default function Home() {
         <Reveal>
           <div className="why-photo">
             <div className="photo-placeholder">
-              <span>PLACEHOLDER FOTO ASLI</span>
-              <b>PROSES PRODUKSI<br /><em>MR SPORT</em></b>
-              <i>.</i>
+              <Image src="/images/printing.jpeg" alt="Mesin mencetak desain sublimasi untuk jersey MR Sport" fill sizes="(max-width: 800px) 100vw, 40vw" quality={100} unoptimized className="production-photo" />
+              <div className="photo-overlay" />
+              <div className="photo-title">
+                <span>PROSES PRODUKSI</span>
+                <b>MR SPORT</b>
+              </div>
             </div>
-            <p className="photo-caption">.</p>
           </div>
         </Reveal>
         <Reveal delay={100}>
@@ -105,9 +112,10 @@ export default function Home() {
       </section>
 
       <section className="split section" id="proses">
-        <div className="split-art">
+        <div className="split-art split-photo">
+          <Image src="/images/jahit.jpeg" alt="Proses menjahit jersey di tempat produksi MR Sport" fill sizes="(max-width: 800px) 100vw, 40vw" quality={100} unoptimized className="production-photo" />
+          <div className="split-photo-overlay" />
           <div className="stamp">MR<br />SPORT</div>
-          <div className="fabric" />
           <div className="sample-text">CUSTOM<br /><em>IS OUR<br />STANDARD.</em></div>
         </div>
         <div className="split-copy">
@@ -176,10 +184,6 @@ export default function Home() {
               </figure>
             </Reveal>
           ))}
-        </div>
-        <div className="client-strip">
-          <span>PERNAH MELAYANI</span>
-          <div>{["Tim Futsal Kampus", "Tim Sepak Bola Kampung", "SSB & Sekolah", "Instansi", "EO Event", "Perusahaan"].map((c) => <em key={c}>{c}</em>)}</div>
         </div>
       </section>
 

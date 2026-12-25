@@ -4,19 +4,19 @@ import CatalogExplorer from "@/components/CatalogExplorer";
 import { catalog } from "@/data/catalog";
 
 export const metadata: Metadata = {
-  title: "Katalog Jersey Sepak Bola & Futsal — 6 Desain",
-  description: "Lihat katalog jersey custom MR Sport Apparel untuk sepak bola dan futsal. Semua desain bisa diubah warna, logo, nama, dan nomor.",
+  title: "Katalog Contoh Desain Jersey Custom — 6 Desain",
+  description: "Lihat katalog contoh desain jersey custom MR Sport Apparel. Semua desain bisa diubah warna, logo, nama, dan nomor.",
   alternates: { canonical: "/katalog" },
-  openGraph: { title: "Katalog Jersey Custom — MR Sport Apparel", description: "6 base desain jersey sepak bola dan futsal custom Jogja. Pilih, sesuaikan, pesan lewat WhatsApp." },
+  openGraph: { title: "Katalog Contoh Desain Jersey Custom — MR Sport Apparel", description: "6 contoh desain jersey custom Jogja. Pilih, sesuaikan, pesan lewat WhatsApp." },
 };
 
 export default function KatalogPage() {
   return (
     <main>
-      <PageHero kicker="Katalog" title="Pilih base," accent="jadikan milik tim." text={`${catalog.length} desain siap diubah total: warna, logo, nama, nomor—sampai terasa bener-bener punya kamu. Klik desain buat lihat detail, atau langsung chat.`} />
+      <PageHero kicker="Katalog" title="Pilih contoh," accent="jadikan milik tim." text={`${catalog.length} contoh desain siap diubah total: warna, logo, nama, dan nomor, sampai terasa benar-benar punya kamu. Klik desain buat lihat detail, atau langsung chat.`} showCatalogLink={false} />
       <section className="section">
         <CatalogExplorer />
-        <p className="fine-print" style={{ marginTop: 30 }}>Semua desain adalah milik MR Sport Apparel. Tidak memakai logo klub atau brand lain. Foto produk asli akan menggantikan mockup ini setelah tersedia.</p>
+        <p className="fine-print" style={{ marginTop: 30 }}>Semua desain adalah milik MR Sport Apparel. Tidak memakai logo klub atau brand lain. Contoh desain bisa disesuaikan warna, logo, nama, dan nomor sesuai kebutuhan tim.</p>
       </section>
     </main>
   );

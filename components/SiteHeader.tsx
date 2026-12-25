@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { whatsappUrl } from "@/config/site";
 
@@ -30,8 +31,8 @@ export default function SiteHeader() {
 
   return (
     <header className="nav">
-      <Link className="brand" href="/" onClick={() => setOpen(false)}>
-        <i>M</i>
+      <Link className="brand" href="/" onClick={() => setOpen(false)} aria-label="MR Sport Apparel">
+        <Image className="brand-logo" src="/images/logo.jpeg" alt="MR Sport Apparel" width={42} height={42} priority />
         <span>MR SPORT<small>APPAREL</small></span>
       </Link>
 

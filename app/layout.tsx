@@ -10,7 +10,7 @@ const oswald = Oswald({ subsets: ["latin"], weight: ["400", "500", "600", "700"]
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
 
 const description =
-  "Jersey custom sepak bola dan futsal di Jogja untuk tim yang serius. Desain bebas, printing sublimasi tajam, jadi 10 hari.";
+  "Jersey custom di Jogja untuk tim yang serius. Desain bebas, printing sublimasi tajam, jadi 10 hari.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),

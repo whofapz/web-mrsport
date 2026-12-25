@@ -21,14 +21,13 @@ export default function Hero() {
       <div className="hero-copy">
         <p className="eyebrow">MR Sport Apparel · Segoroyoso, Bantul</p>
         <h1>Jersey yang bikin<br /><em>tim kamu disegani.</em></h1>
-        <p className="lead">Jersey sepak bola dan futsal custom. Bukan cuma seragam—ini identitas yang kamu pakai dari pemanasan pertama sampai peluit akhir. Desain bebas, bahan solid, jadi dalam <strong>10 hari.</strong></p>
+        <p className="lead">Jersey custom. Bukan cuma seragam, ini identitas yang kamu pakai saat beraktivitas bersama tim. Desain bebas, bahan solid, jadi dalam <strong>10 hari.</strong></p>
         <div className="actions">
           <a className="button primary" href={wa}>Mulai konsultasi <b>↗</b></a>
           <a className="button ghost" href="#koleksi">Lihat koleksi <b>↓</b></a>
         </div>
         <div className="proof">
           <span><b>10</b><small>hari jadi</small></span>
-          <span><b>4.9</b><small>rating pelanggan</small></span>
           <span><b>100%</b><small>custom design</small></span>
         </div>
       </div>
@@ -46,7 +45,6 @@ export default function Hero() {
             </button>
           ))}
         </div>
-        <div className="hero-label"><span>01</span><b>BUILT TO<br />BELONG</b></div>
         <div className="art-note">CUSTOM JERSEY<br /><strong>YOGYAKARTA</strong></div>
       </div>
     </section>

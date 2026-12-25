@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { whatsappUrl } from "@/config/site";
 
-export default function PageHero({ kicker, title, accent, text, cta = true }: { kicker: string; title: string; accent?: string; text: string; cta?: boolean }) {
+export default function PageHero({ kicker, title, accent, text, cta = true, showCatalogLink = true }: { kicker: string; title: string; accent?: string; text: string; cta?: boolean; showCatalogLink?: boolean }) {
   return (
     <section className="page-hero">
       <p className="eyebrow">{kicker}</p>
@@ -10,7 +10,7 @@ export default function PageHero({ kicker, title, accent, text, cta = true }: { 
       {cta && (
         <div className="actions" style={{ marginTop: 28 }}>
           <a className="button primary" href={whatsappUrl("Halo MR Sport, saya ingin konsultasi jersey custom.")}>Mulai konsultasi <b>↗</b></a>
-          <Link className="button ghost" href="/katalog">Lihat katalog</Link>
+          {showCatalogLink && <Link className="button ghost" href="/katalog">Lihat katalog</Link>}
         </div>
       )}
     </section>
