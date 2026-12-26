@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRef } from "react";
 
-const testimonials = Array.from({ length: 7 }, (_, index) => `/images/testimonials/testimoni${index + 1}.jfif`);
+const testimonials = Array.from({ length: 7 }, (_, index) => `/images/testimonials/testimoni${index + 1}.jpeg`);
 
 export default function TestimonialSlider() {
   const trackRef = useRef<HTMLDivElement>(null);
