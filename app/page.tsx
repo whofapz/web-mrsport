@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { whatsappUrl } from "@/config/site";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
 import Hero from "@/components/Hero";
 import Jersey from "@/components/Jersey";
 import Reveal from "@/components/Reveal";
@@ -10,21 +11,12 @@ import { catalog } from "@/data/catalog";
 const wa = whatsappUrl("Halo MR Sport, saya ingin konsultasi jersey custom.");
 const featured = catalog.slice(0, 3);
 
-const testimonials = [
-  { quote: "Jerseynya TOP! 👌", name: "Pelanggan MR SPORT", city: "Jersey Custom" },
-  { quote: "Keren sekali, mantap!", name: "Pelanggan MR SPORT", city: "Jersey Custom" },
-  { quote: "Bahannya sampai saat ini tidak pudar warnanya.", name: "Pelanggan Sejak 2023", city: "Repeat Order" },
-  { quote: "Hasilnya memuaskan.", name: "Himapro Penjas", city: "Jersey Custom" },
-  { quote: "Jerseynya bagus, Kak.", name: "Tim Turnamen", city: "Jersey Custom" },
-  { quote: "Jerseynya bagus, Kak.", name: "Pelanggan MR SPORT", city: "Jersey Custom" },
-];
-
 const faqs = [
   { q: "Berapa lama produksi jersey?", a: "Rata-rata 10 hari kerja setelah desain disetujui dan DP masuk. Untuk jumlah besar atau musim ramai, admin akan menginformasikan estimasi pastinya." },
-  { q: "Minimal pesan berapa pcs?", a: "Minimal 12 pcs. Setiap pesanan minimal 12 pcs mendapat gratis 1 pcs." },
+  { q: "Minimal pesan berapa pcs?", a: "Minimal order 8 pcs. Setiap order 12 pcs free 1 pcs dan berkelipatan." },
   { q: "Bisa meminta desain sendiri?", a: "Bisa. Kirim referensi, logo, atau sketsa sederhana. Tim desain akan membuatkan mockup untuk disetujui sebelum produksi." },
   { q: "Bahan apa yang digunakan?", a: "Dry-fit, Milano, dan Benzema. Semua cocok untuk berbagai kebutuhan jersey. Admin akan memberi rekomendasi bahan sesuai anggaran dan kebutuhan tim." },
-  { q: "Bisa kirim ke luar Jogja?", a: "Bisa, pengiriman ke seluruh Indonesia. Ongkir menyesuaikan alamat dan berat paket." },
+  { q: "Bisa kirim ke luar Jogja?", a: "Bisa, kami kirim ke seluruh Indonesia dan kamu bisa mendapatkan diskon ongkir." },
 ];
 
 export default function Home() {
@@ -82,7 +74,7 @@ export default function Home() {
         <Reveal delay={120}>
           <div className="manifesto-copy">
             <p>Jersey terbaik bukan yang paling ramai. Tapi yang bikin semua orang di dalamnya merasa: <strong>ini tim kami.</strong></p>
-            <a className="text-link" href={wa}>Mulai dari cerita tim kamu <b>↗</b></a>
+            <a className="text-link" href={wa}>Mulai dari cerita tim kamu <b><WhatsAppIcon /></b></a>
           </div>
         </Reveal>
       </section>
@@ -109,7 +101,7 @@ export default function Home() {
               <div><b>01</b><span><strong>10 hari kerja</strong><small>Deadline jelas. Update rutin. Tidak ada tebak-tebakan.</small></span></div>
               <div><b>02</b><span><strong>Desain tanpa batas</strong><small>Mulai dari sketsa, referensi, atau cuma vibes. Kami bantu wujudkan.</small></span></div>
               <div><b>03</b><span><strong>Printing sublimasi tajam</strong><small>Warna awet. Detail hidup. Tahan cuci berkali-kali.</small></span></div>
-              <div><b>04</b><span><strong>Minimal 12 pcs dapat bonus</strong><small>Tim kecil atau besar, sama-sama dilayani serius.</small></span></div>
+              <div><b>04</b><span><strong>Minimal order 8 pcs</strong><small>Setiap order 12 pcs gratis 1 pcs dan berkelipatan.</small></span></div>
             </div>
           </div>
         </Reveal>
@@ -145,7 +137,7 @@ export default function Home() {
             <div className="section-intro"><p>Desain gratis untuk semua pesanan. Makin banyak pesanan, makin banyak yang kamu bawa pulang.</p></div>
           </div>
         </Reveal>
-        <div className="card-grid" style={{ gridTemplateColumns: "repeat(2,1fr)" }}>
+        <div className="card-grid">
           <Reveal>
             <article className="info-card">
               <span className="num">01</span>
@@ -169,8 +161,18 @@ export default function Home() {
               </ul>
             </article>
           </Reveal>
+          <Reveal delay={180}>
+            <article className="info-card">
+              <span className="num">03</span>
+              <b>Tambahan</b>
+              <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9 }}>
+                <li>Pengerjaan 10–15 hari</li>
+                <li>Minimal order 8 pcs</li>
+              </ul>
+            </article>
+          </Reveal>
         </div>
-        <a className="button primary" href={wa} style={{ marginTop: 30 }}>Tanya paket tim kamu <b>↗</b></a>
+        <a className="button primary" href={wa} style={{ marginTop: 30 }}>Tanya paket tim kamu <b><WhatsAppIcon /></b></a>
       </section>
 
       <section className="social section">
@@ -178,14 +180,14 @@ export default function Home() {
           <div><p className="eyebrow">06 — Kata mereka</p><h2>Sudah dipercaya<br /><em>banyak tim.</em></h2></div>
           <p className="section-intro">Cerita asli dari tim yang sudah memakai jersey MR SPORT.</p>
         </div>
-        <TestimonialSlider items={testimonials} />
+        <TestimonialSlider />
       </section>
 
       <section className="faq section">
         <div className="faq-intro">
           <p className="eyebrow">07 — FAQ</p>
           <h2>Masih<br /><em>ragu?</em></h2>
-          <a className="text-link" href={wa}>Tanya langsung ke admin <b>↗</b></a>
+          <a className="text-link" href={wa}>Tanya langsung ke admin <b><WhatsAppIcon /></b></a>
         </div>
         <div className="faq-list">
           {faqs.map((f) => (
@@ -202,7 +204,7 @@ export default function Home() {
         <h2>Mulai dari satu<br /><em>chat.</em></h2>
         <p>Tim kamu. Cerita kamu. Jersey yang benar-benar milik kamu.</p>
         <div className="actions-cta">
-          <a className="button light" href={wa}>Chat sekarang <b>↗</b></a>
+          <a className="button light" href={wa}>Chat sekarang <b><WhatsAppIcon /></b></a>
           <Link className="button outline-light" href="/katalog">Lihat katalog</Link>
         </div>
       </section>

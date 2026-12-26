@@ -1,10 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import { useRef } from "react";
 
-type Testimonial = { quote: string; name: string; city: string };
+const testimonials = Array.from({ length: 7 }, (_, index) => `/images/testimonials/testimoni${index + 1}.jfif`);
 
-export default function TestimonialSlider({ items }: { items: Testimonial[] }) {
+export default function TestimonialSlider() {
   const trackRef = useRef<HTMLDivElement>(null);
 
   function scroll(direction: number) {
@@ -16,10 +17,9 @@ export default function TestimonialSlider({ items }: { items: Testimonial[] }) {
   return (
     <div className="testimonial-slider">
       <div className="testimonial-grid" ref={trackRef} aria-label="Testimoni pelanggan">
-        {items.map((t, i) => (
-          <figure className="testimonial" key={`${t.name}-${i}`}>
-            <blockquote>{t.quote}</blockquote>
-            <figcaption><b>{t.name}</b><small>{t.city}</small></figcaption>
+        {testimonials.map((src, index) => (
+          <figure className="testimonial" key={src}>
+            <Image src={src} alt={`Screenshot testimoni pelanggan ${index + 1}`} width={768} height={1792} />
           </figure>
         ))}
       </div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { whatsappUrl } from "@/config/site";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
 
 const links = [
   { href: "/katalog", label: "Katalog" },
@@ -42,7 +43,7 @@ export default function SiteHeader() {
         ))}
       </nav>
 
-      <a className="nav-cta" href={wa}>Chat WhatsApp <b>↗</b></a>
+      <a className="nav-cta" href={wa}>Chat WhatsApp <b><WhatsAppIcon /></b></a>
 
       <button className={`nav-toggle ${open ? "is-open" : ""}`} aria-label={open ? "Tutup menu" : "Buka menu"} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span /><span /><span />
@@ -57,7 +58,7 @@ export default function SiteHeader() {
           ))}
         </nav>
         <div className="mobile-menu-foot">
-          <a className="button primary" href={wa} onClick={() => setOpen(false)}>Chat WhatsApp <b>↗</b></a>
+          <a className="button primary" href={wa} onClick={() => setOpen(false)}>Chat WhatsApp <b><WhatsAppIcon /></b></a>
           <p>Segoroyoso, Bantul<br />Yogyakarta 55791</p>
         </div>
       </div>

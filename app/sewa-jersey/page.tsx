@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import PageHero from "@/components/PageHero";
 import { whatsappUrl } from "@/config/site";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
 
 export const metadata: Metadata = { title: "Sewa Jersey Jogja", description: "Sewa jersey untuk turnamen, event, dan kebutuhan tim di Yogyakarta. Cek ketersediaan ukuran dan tarif lewat WhatsApp." };
 
@@ -22,7 +23,7 @@ export default function SewaPage() {
             style={{ width: "100%", height: "auto", display: "block" }}
           />
         </div>
-        <div className="prose" style={{ marginTop: 60 }}><h2>Syarat & ketentuan</h2><ul><li>KTP atau identitas penanggung jawab sebagai jaminan.</li><li>Jersey dikembalikan bersih, tanpa kerusakan berat.</li><li>Keterlambatan pengembalian dikenakan biaya tambahan.</li><li>Ketersediaan ukuran dan tanggal dikonfirmasi admin.</li><li>Biaya cuci dan ongkir antar-jemput menyesuaikan kesepakatan.</li></ul><a className="button primary" href={whatsappUrl("Halo MR Sport, saya mau tanya sewa jersey. Tanggal kebutuhan: ")}>Cek ketersediaan <b>↗</b></a></div>
+        <div className="prose" style={{ marginTop: 60 }}><h2>Syarat & ketentuan</h2><ul><li>KTP atau identitas penanggung jawab sebagai jaminan.</li><li>Jersey dikembalikan dalam keadaan kotor.</li><li>Keterlambatan pengembalian dikenakan biaya tambahan.</li><li>Ketersediaan ukuran dan tanggal dikonfirmasi admin.</li></ul><a className="button primary" href={whatsappUrl("Halo MR Sport, saya mau tanya sewa jersey. Tanggal kebutuhan: ")}>Cek ketersediaan <b><WhatsAppIcon /></b></a></div>
       </section>
     </main>
   );

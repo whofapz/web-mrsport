@@ -9,6 +9,10 @@ export default function Reveal({ children, delay = 0, className = "" }: { childr
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    if (!("IntersectionObserver" in window)) {
+      const t = requestAnimationFrame(() => setShown(true));
+      return () => cancelAnimationFrame(t);
+    }
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {

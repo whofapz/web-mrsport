@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { catalog, type JerseyItem } from "@/data/catalog";
 import { whatsappUrl } from "@/config/site";
+import WhatsAppIcon from "@/components/WhatsAppIcon";
 
 function orderLink(item: JerseyItem) {
   return whatsappUrl(`Halo MR Sport, saya mau pesan desain ini:\n\nDesain: ${item.name}\nCatatan: ${item.note}\n\nMohon info harga dan estimasi produksinya.`);
@@ -12,11 +13,29 @@ function orderLink(item: JerseyItem) {
 export default function CatalogExplorer() {
   const [selected, setSelected] = useState<JerseyItem | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!selected) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSelected(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSelected(null);
+        return;
+      }
+      if (e.key !== "Tab" || !modalRef.current) return;
+      const focusable = modalRef.current.querySelectorAll<HTMLElement>('button, a[href], [tabindex]:not([tabindex="-1"])');
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
     closeRef.current?.focus();
@@ -51,7 +70,7 @@ export default function CatalogExplorer() {
             </button>
             <div className="product-meta">
               <div><b>{item.name}</b><small>Warna, logo, nama, nomor bisa di-custom</small></div>
-              <a href={orderLink(item)} onClick={(e) => e.stopPropagation()} aria-label={`Pesan desain ${item.name} lewat WhatsApp`}>↗</a>
+              <a href={orderLink(item)} onClick={(e) => e.stopPropagation()} aria-label={`Pesan desain ${item.name} lewat WhatsApp`}><WhatsAppIcon /></a>
             </div>
           </article>
         ))}
@@ -59,7 +78,7 @@ export default function CatalogExplorer() {
 
       {selected && (
         <div className="modal-backdrop" onClick={() => setSelected(null)}>
-          <div className="modal" role="dialog" aria-modal="true" aria-label={`Detail ${selected.name}`} onClick={(e) => e.stopPropagation()}>
+          <div ref={modalRef} className="modal" role="dialog" aria-modal="true" aria-label={`Detail ${selected.name}`} onClick={(e) => e.stopPropagation()}>
             <button ref={closeRef} className="modal-close" onClick={() => setSelected(null)} aria-label="Tutup detail">×</button>
             <div className="modal-visual">
               <Image src={selected.image} alt={`Jersey ${selected.name}`} fill sizes="(max-width: 768px) 100vw, 50vw" style={{ objectFit: "contain" }} />
@@ -69,8 +88,8 @@ export default function CatalogExplorer() {
               <p className="eyebrow">Contoh desain {String(catalog.indexOf(selected) + 1).padStart(2, "0")}</p>
               <h3>{selected.name}</h3>
               <p className="modal-note">{selected.note}</p>
-              <dl className="spec-list"><div><dt>Minimal</dt><dd>12 pcs (gratis 1 pcs)</dd></div></dl>
-              <a className="button primary" href={orderLink(selected)}>Pesan desain ini <b>↗</b></a>
+              <dl className="spec-list"><div><dt>Minimal</dt><dd>8 pcs</dd></div><div><dt>Bonus</dt><dd>Setiap order 12 pcs gratis 1 pcs dan berkelipatan</dd></div></dl>
+              <a className="button primary" href={orderLink(selected)}>Pesan desain ini <b><WhatsAppIcon /></b></a>
               <p className="fine-print">Bisa diubah warna, logo, nama, dan nomor. Biaya final dikonfirmasi admin.</p>
             </div>
           </div>
