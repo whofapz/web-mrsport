@@ -4,15 +4,19 @@ import { whatsappUrl } from "@/config/site";
 import Hero from "@/components/Hero";
 import Jersey from "@/components/Jersey";
 import Reveal from "@/components/Reveal";
+import TestimonialSlider from "@/components/TestimonialSlider";
 import { catalog } from "@/data/catalog";
 
 const wa = whatsappUrl("Halo MR Sport, saya ingin konsultasi jersey custom.");
 const featured = catalog.slice(0, 3);
 
 const testimonials = [
-  { quote: "Kami pesan 18 jersey, mockup direvisi dua kali sampai pas. Datang tepat waktu sebelum turnamen kampus.", name: "Tim Kampus", city: "Sleman" },
-  { quote: "Desainnya dibantu sampai jadi. Bahan adem, printing tidak pecah setelah sering dicuci.", name: "Tim Kampung", city: "Bantul" },
-  { quote: "Order mendadak buat event sekolah, tetap selesai sesuai janji. Komunikasinya enak.", name: "OSIS SMA", city: "Bantul" },
+  { quote: "Jerseynya TOP! 👌", name: "Pelanggan MR SPORT", city: "Jersey Custom" },
+  { quote: "Keren sekali, mantap!", name: "Pelanggan MR SPORT", city: "Jersey Custom" },
+  { quote: "Bahannya sampai saat ini tidak pudar warnanya.", name: "Pelanggan Sejak 2023", city: "Repeat Order" },
+  { quote: "Hasilnya memuaskan.", name: "Himapro Penjas", city: "Jersey Custom" },
+  { quote: "Jerseynya bagus, Kak.", name: "Tim Turnamen", city: "Jersey Custom" },
+  { quote: "Jerseynya bagus, Kak.", name: "Pelanggan MR SPORT", city: "Jersey Custom" },
 ];
 
 const faqs = [
@@ -172,19 +176,9 @@ export default function Home() {
       <section className="social section">
         <div className="section-head">
           <div><p className="eyebrow">06 — Kata mereka</p><h2>Sudah dipercaya<br /><em>banyak tim.</em></h2></div>
-          <p className="section-intro">Testimoni contoh. Ganti dengan ulasan asli pelanggan sebelum website dipublikasikan.</p>
+          <p className="section-intro">Cerita asli dari tim yang sudah memakai jersey MR SPORT.</p>
         </div>
-        <div className="testimonial-grid">
-          {testimonials.map((t, i) => (
-            <Reveal key={t.name} delay={i * 80}>
-              <figure className="testimonial">
-                <span className="stars" aria-label="Rating 5 dari 5">★★★★★</span>
-                <blockquote>{t.quote}</blockquote>
-                <figcaption><b>{t.name}</b><small>{t.city}</small></figcaption>
-              </figure>
-            </Reveal>
-          ))}
-        </div>
+        <TestimonialSlider items={testimonials} />
       </section>
 
       <section className="faq section">
