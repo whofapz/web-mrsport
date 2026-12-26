@@ -35,7 +35,7 @@ export default function Home() {
               <p className="eyebrow">01 — The lookbook</p>
               <h2>Cari yang cocok<br /><em>untuk tim kamu.</em></h2>
             </div>
-            <div className="section-intro"><span className="section-count">{catalog.length}</span><p>Pilih desain dasar untuk tim kamu. Sesuaikan warna, logo, nama, dan nomor agar cocok dengan cerita tim.</p></div>
+            <div className="section-intro"><p>Pilih desain dasar untuk tim kamu. Sesuaikan warna, logo, nama, dan nomor agar cocok dengan cerita tim.</p></div>
           </div>
         </Reveal>
 
