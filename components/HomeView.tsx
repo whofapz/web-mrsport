@@ -161,7 +161,7 @@ export default function HomeView({ content, catalog }: { content: Record<string,
           <div><p className="eyebrow">{t("home.social.eyebrow")}</p><h2>{t("home.social.title")}<br /><em>{t("home.social.titleAccent")}</em></h2></div>
           <p className="section-intro">{t("home.social.intro")}</p>
         </div>
-        <TestimonialSlider images={[1, 2, 3, 4, 5, 6, 7].map((n) => t(`image.testimoni${n}`))} />
+        <TestimonialSlider images={Array.from({ length: 12 }, (_, n) => t(`image.testimoni${n + 1}`))} />
       </section>
 
       <section className="faq section">

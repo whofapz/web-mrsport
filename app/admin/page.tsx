@@ -308,6 +308,9 @@ export default function AdminPage() {
         ))}
       </div>
       {pageSection === "katalog" && <>
+      <h2 style={{ fontSize: 30, margin: "0 0 18px" }}>Teks halaman katalog</h2>
+      {contentTab(katalogFields)}
+      <h2 style={{ fontSize: 30, margin: "32px 0 18px" }}>Desain</h2>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: 35, alignItems: "start" }}>
         <form onSubmit={save} style={{ background: "#e7e0d6", padding: 24 }}>
           <h2 style={{ fontSize: 30, marginBottom: 20 }}>{editing ? "Edit desain" : "Tambah desain"}</h2>
@@ -327,8 +330,6 @@ export default function AdminPage() {
           </article>)}
         </section>
       </div>
-      <h2 style={{ fontSize: 30, margin: "32px 0 18px" }}>Teks halaman katalog</h2>
-      {contentTab(katalogFields)}
       </>}
       {pageSection === "kontak" && contentTab(contactFields)}
       {pageSection === "printing" && contentTab(printingFields)}
