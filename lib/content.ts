@@ -12,4 +12,4 @@ export async function getContent(): Promise<Record<string, string>> {
   return { ...contentDefaults, ...Object.fromEntries(data.map((row) => [row.key, row.value])) };
 }
 
-export const contentText = (content: Record<string, string>, key: string) => content[key] ?? contentDefaults[key] ?? "";
+export { contentText } from "@/lib/content-schema";

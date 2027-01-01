@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { DM_Sans, Oswald } from "next/font/google";
 import "./globals.css";
-import SiteHeader from "@/components/SiteHeader";
-import SiteFooter from "@/components/SiteFooter";
-import WhatsAppFab from "@/components/WhatsAppFab";
+import SiteChrome from "@/components/SiteChrome";
+import { DraftProvider } from "@/lib/draft";
 import { site } from "@/config/site";
 import { getContent, contentText } from "@/lib/content";
-import { waLink } from "@/lib/wa";
 
 const oswald = Oswald({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-display", display: "swap" });
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-body", display: "swap" });
@@ -44,7 +42,6 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const c = await getContent();
-  const wa = waLink(c, "Halo MR Sport, saya ingin konsultasi jersey custom.");
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
@@ -72,10 +69,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="id" className={`${oswald.variable} ${dmSans.variable}`}>
       <body>
-        <SiteHeader logo={contentText(c, "image.logo")} wa={wa} />
-        {children}
-        <SiteFooter logo={contentText(c, "image.logo")} instagram={contentText(c, "site.instagram")} wa={wa} />
-        <WhatsAppFab wa={wa} />
+        <DraftProvider>
+          <SiteChrome content={c}>{children}</SiteChrome>
+        </DraftProvider>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>
     </html>

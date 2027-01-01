@@ -4,6 +4,8 @@
 
 export type ContentField = { key: string; label: string; type?: "text" | "textarea" };
 
+export const contentText = (content: Record<string, string>, key: string) => content[key] ?? contentDefaults[key] ?? "";
+
 export const homeFields: ContentField[] = [
   { key: "home.hero.kicker", label: "Hero — teks kecil atas" },
   { key: "home.hero.title", label: "Hero — judul baris 1" },

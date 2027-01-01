@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { supabase } from "@/lib/supabase";
 import { patterns, type JerseyItem } from "@/data/catalog";
@@ -27,6 +27,20 @@ export default function AdminPage() {
   const [message, setMessage] = useState("");
   const [tab, setTab] = useState<TabId>("katalog");
   const [values, setValues] = useState<Record<string, string>>(contentDefaults);
+  const [previewPage, setPreviewPage] = useState<"beranda" | "kontak" | "katalog">("beranda");
+  const [previewWidth, setPreviewWidth] = useState<"desktop" | "mobile">("desktop");
+  const previewRef = useRef<HTMLIFrameElement>(null);
+  const draftCatalog = useMemo(() => {
+    if (!form.id || (!editing && !form.name && !form.image)) return items;
+    return items.some((item) => item.id === form.id) ? items.map((item) => (item.id === form.id ? form : item)) : [...items, form];
+  }, [items, editing, form]);
+  const draft = useMemo(() => ({ values, catalog: draftCatalog, page: previewPage }), [values, draftCatalog, previewPage]);
+
+  const sendDraft = useCallback(() => {
+    previewRef.current?.contentWindow?.postMessage({ type: "mrsport-preview", draft }, window.location.origin);
+  }, [draft]);
+
+  useEffect(() => { sendDraft(); }, [sendDraft, previewPage]);
 
   const load = useCallback(async () => {
     if (!supabase) return;
@@ -181,13 +195,33 @@ export default function AdminPage() {
     </form>
   </main>;
 
-  return <main className="section" style={{ maxWidth: 1100, margin: "auto" }}>
+  const previewPanel = (
+    <aside style={{ position: "sticky", top: 20 }}>
+      <div style={{ display: "flex", gap: 8, marginBottom: 10, alignItems: "center" }}>
+        <button type="button" className="button" style={{ background: previewWidth === "desktop" ? "var(--ink)" : "#fff", color: previewWidth === "desktop" ? "#fff" : "var(--ink)" }} onClick={() => setPreviewWidth("desktop")}>Desktop</button>
+        <button type="button" className="button" style={{ background: previewWidth === "mobile" ? "var(--ink)" : "#fff", color: previewWidth === "mobile" ? "#fff" : "var(--ink)" }} onClick={() => setPreviewWidth("mobile")}>Mobile</button>
+        <a className="button dark" href={`/preview?page=${previewPage}`} target="_blank" rel="noreferrer">Buka tab baru ↗</a>
+      </div>
+      <iframe
+        ref={previewRef}
+        key={previewPage}
+        src={`/preview?page=${previewPage}`}
+        title="Preview halaman"
+        onLoad={sendDraft}
+        style={{ display: "block", width: previewWidth === "mobile" ? 390 : "100%", height: "80vh", border: "1px solid #d1ccc3", background: "#fff", margin: previewWidth === "mobile" ? "0 auto" : undefined }}
+      />
+    </aside>
+  );
+
+  return <main className="section" style={{ maxWidth: 1600, margin: "auto" }}>
     <header style={{ display: "flex", justifyContent: "space-between", gap: 20, alignItems: "center", marginBottom: 35 }}><div><p className="eyebrow">MR SPORT / ADMIN</p><h1 style={{ fontSize: 48 }}>Dashboard</h1><p>Login: {user}</p></div><button className="button dark" onClick={signOut}>Keluar</button></header>
     <p role="status">{message}</p>
     <nav style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 30 }}>
-      {tabs.map((tItem) => <button key={tItem.id} type="button" className="button" style={{ background: tab === tItem.id ? "var(--ink)" : "#fff", color: tab === tItem.id ? "#fff" : "var(--ink)" }} onClick={() => setTab(tItem.id)}>{tItem.label}</button>)}
+      {tabs.map((tItem) => <button key={tItem.id} type="button" className="button" style={{ background: tab === tItem.id ? "var(--ink)" : "#fff", color: tab === tItem.id ? "#fff" : "var(--ink)" }} onClick={() => { setTab(tItem.id); setPreviewPage(tItem.id === "kontak" ? "kontak" : tItem.id === "katalog" ? "katalog" : "beranda"); }}>{tItem.label}</button>)}
     </nav>
 
+    <div style={{ display: "grid", gridTemplateColumns: "minmax(340px, 1fr) minmax(0, 1.2fr)", gap: 30, alignItems: "start" }}>
+    <div>
     {tab === "katalog" && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: 35, alignItems: "start" }}>
       <form onSubmit={save} style={{ background: "#e7e0d6", padding: 24 }}>
         <h2 style={{ fontSize: 30, marginBottom: 20 }}>{editing ? "Edit desain" : "Tambah desain"}</h2>
@@ -215,8 +249,11 @@ export default function AdminPage() {
       </section>
     </div>}
 
-    {tab === "beranda" && <>{contentTab(homeFields)}<a className="button dark" href="/" target="_blank" rel="noreferrer">Lihat halaman beranda ↗</a></>}
-    {tab === "kontak" && <>{contentTab(contactFields)}<a className="button dark" href="/kontak" target="_blank" rel="noreferrer">Lihat halaman kontak ↗</a></>}
-    {tab === "gambar" && <>{contentTab(imageFields, true)}<a className="button dark" href="/" target="_blank" rel="noreferrer">Lihat gambar di beranda ↗</a></>}
+    {tab === "beranda" && contentTab(homeFields)}
+    {tab === "kontak" && contentTab(contactFields)}
+    {tab === "gambar" && contentTab(imageFields, true)}
+    </div>
+    {previewPanel}
+    </div>
   </main>;
 }
