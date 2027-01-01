@@ -53,6 +53,14 @@ export default function AdminPage() {
     return () => { active = false; };
   }, [load]);
 
+  // Setelah simpan, hapus cache halaman publik supaya perubahan langsung tampil.
+  async function bustCache() {
+    if (!supabase) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) return;
+    await fetch("/api/revalidate", { method: "POST", headers: { Authorization: `Bearer ${session.access_token}` } }).catch(() => {});
+  }
+
   async function signIn(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase) return;
@@ -80,14 +88,14 @@ export default function AdminPage() {
     const { error } = await query;
     setBusy(false);
     if (error) { setMessage(`Gagal simpan: ${error.message}`); return; }
-    setMessage("Desain tersimpan."); setForm(empty); setEditing(false); await load();
+    setMessage("Desain tersimpan."); setForm(empty); setEditing(false); await load(); await bustCache();
   }
 
   async function remove(item: JerseyItem) {
     if (!supabase || !window.confirm(`Hapus ${item.name}?`)) return;
     const { error } = await supabase.from("catalog").delete().eq("id", item.id);
     if (error) setMessage(`Gagal hapus: ${error.message}`);
-    else { if (form.id === item.id) { setForm(empty); setEditing(false); } setMessage("Desain dihapus."); await load(); }
+    else { if (form.id === item.id) { setForm(empty); setEditing(false); } setMessage("Desain dihapus."); await load(); await bustCache(); }
   }
 
   async function upload(file?: File) {
@@ -134,8 +142,8 @@ export default function AdminPage() {
     const failed = results.find((r) => r.error);
     setBusy(false);
     if (failed?.error) { setMessage(`Gagal simpan: ${failed.error.message}`); return; }
-    setMessage("Perubahan tersimpan. Halaman publik memperbarui dalam ±1 menit.");
-    await load();
+    setMessage("Perubahan tersimpan dan langsung tampil di halaman publik.");
+    await load(); await bustCache();
   }
 
   const contentTab = (fields: ContentField[], withUpload = false) => (
@@ -207,8 +215,8 @@ export default function AdminPage() {
       </section>
     </div>}
 
-    {tab === "beranda" && contentTab(homeFields)}
-    {tab === "kontak" && contentTab(contactFields)}
-    {tab === "gambar" && contentTab(imageFields, true)}
+    {tab === "beranda" && <>{contentTab(homeFields)}<a className="button dark" href="/" target="_blank" rel="noreferrer">Lihat halaman beranda ↗</a></>}
+    {tab === "kontak" && <>{contentTab(contactFields)}<a className="button dark" href="/kontak" target="_blank" rel="noreferrer">Lihat halaman kontak ↗</a></>}
+    {tab === "gambar" && <>{contentTab(imageFields, true)}<a className="button dark" href="/" target="_blank" rel="noreferrer">Lihat gambar di beranda ↗</a></>}
   </main>;
 }
