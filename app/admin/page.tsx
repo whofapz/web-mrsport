@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { supabase } from "@/lib/supabase";
-import { patterns, type JerseyItem } from "@/data/catalog";
+import type { JerseyItem } from "@/data/catalog";
 import { contentDefaults, homeFields, contactFields, imageFields, type ContentField } from "@/lib/content-schema";
 
 const empty: JerseyItem = { id: "", name: "", base: "#8e1c2e", accent: "#0d0d0f", ink: "#f4f0e8", pattern: "stripe", number: "10", note: "", image: "" };
@@ -160,17 +160,28 @@ export default function AdminPage() {
     await load(); await bustCache();
   }
 
+  const resetField = (key: string) => setValues((v) => ({ ...v, [key]: contentDefaults[key] }));
+  const resetAll = (fields: ContentField[]) => {
+    if (!window.confirm("Kembalikan semua isian di tab ini ke teks bawaan? Klik Simpan untuk menerapkan.")) return;
+    setValues((v) => ({ ...v, ...Object.fromEntries(fields.map((f) => [f.key, contentDefaults[f.key]])) }));
+  };
+  const resetBtn = { marginBottom: 14, padding: "4px 10px", fontSize: 10, border: "1px solid #d1ccc3", background: "#fff", color: "#555" };
+
   const contentTab = (fields: ContentField[], withUpload = false) => (
     <form onSubmit={(e) => { e.preventDefault(); void saveContent(fields); }} style={{ background: "#e7e0d6", padding: 24, marginBottom: 30 }}>
+      <button type="button" onClick={() => resetAll(fields)} style={{ ...resetBtn, marginBottom: 18 }}>Reset semua</button>
       {fields.map((f) => (
-        <label key={f.key} style={{ display: "block" }}>
-          {f.label}
+        <div key={f.key}>
+          <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "center" }}>
+            <span>{f.label}</span>
+            <button type="button" onClick={() => resetField(f.key)} style={resetBtn}>Reset</button>
+          </div>
           {f.type === "textarea" ? (
             <textarea rows={3} maxLength={2000} value={values[f.key] ?? ""} onChange={(e) => setValues({ ...values, [f.key]: e.target.value })} style={fieldStyle} />
           ) : (
             <input maxLength={1000} value={values[f.key] ?? ""} onChange={(e) => setValues({ ...values, [f.key]: e.target.value })} style={fieldStyle} />
           )}
-        </label>
+        </div>
       ))}
       {withUpload && fields.map((f) => (
         <label key={`upload-${f.key}`} style={{ display: "block" }}>
@@ -227,12 +238,6 @@ export default function AdminPage() {
         <h2 style={{ fontSize: 30, marginBottom: 20 }}>{editing ? "Edit desain" : "Tambah desain"}</h2>
         <label>ID unik<input required disabled={editing} pattern="[a-zA-Z0-9_-]+" title="Pakai huruf, angka, - atau _" value={form.id} onChange={(e) => setForm({ ...form, id: e.target.value })} style={fieldStyle} /></label>
         <label>Nama<input required maxLength={80} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} style={fieldStyle} /></label>
-        <label>Warna dasar<input required type="color" value={form.base} onChange={(e) => setForm({ ...form, base: e.target.value })} style={fieldStyle} /></label>
-        <label>Warna aksen<input required type="color" value={form.accent} onChange={(e) => setForm({ ...form, accent: e.target.value })} style={fieldStyle} /></label>
-        <label>Warna teks<input required type="color" value={form.ink} onChange={(e) => setForm({ ...form, ink: e.target.value })} style={fieldStyle} /></label>
-        <label>Pattern<select value={form.pattern} onChange={(e) => setForm({ ...form, pattern: e.target.value as JerseyItem["pattern"] })} style={fieldStyle}>{patterns.map((p) => <option key={p}>{p}</option>)}</select></label>
-        <label>Nomor jersey<input required maxLength={4} value={form.number} onChange={(e) => setForm({ ...form, number: e.target.value })} style={fieldStyle} /></label>
-        <label>Catatan<textarea required maxLength={500} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} style={fieldStyle} /></label>
         <label>Upload gambar (JPG/PNG/WebP, maks 5 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void upload(e.target.files?.[0])} style={fieldStyle} /></label>
         <label>URL gambar<input required type="url" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} style={fieldStyle} /></label>
         <button className="button primary" disabled={busy}>{busy ? "Memproses…" : editing ? "Simpan perubahan" : "Tambah desain"}</button>{" "}
