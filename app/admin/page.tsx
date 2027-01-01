@@ -300,30 +300,6 @@ export default function AdminPage() {
 
     <div style={{ display: "grid", gridTemplateColumns: "minmax(340px, 1fr) minmax(0, 1.2fr)", gap: 30, alignItems: "start" }}>
     <div>
-    {tab === "halaman" && pageSection === "katalog" && <>
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: 35, alignItems: "start" }}>
-      <form onSubmit={save} style={{ background: "#e7e0d6", padding: 24 }}>
-        <h2 style={{ fontSize: 30, marginBottom: 20 }}>{editing ? "Edit desain" : "Tambah desain"}</h2>
-        <label>ID unik<input required disabled={editing} pattern="[a-zA-Z0-9_-]+" title="Pakai huruf, angka, - atau _" value={form.id} onChange={(e) => setForm({ ...form, id: e.target.value })} style={fieldStyle} /></label>
-        <label>Nama<input required maxLength={80} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} style={fieldStyle} /></label>
-        <label>Upload gambar (JPG/PNG/WebP, maks 5 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void upload(e.target.files?.[0])} style={fieldStyle} /></label>
-        <button className="button primary" disabled={busy}>{busy ? "Memproses…" : editing ? "Simpan perubahan" : "Tambah desain"}</button>{" "}
-        <button type="button" className="button dark" onClick={() => { setForm(empty); setEditing(false); setMessage(""); }}>Reset</button>
-      </form>
-      <section><h2 style={{ fontSize: 30, marginBottom: 18 }}>Desain tersimpan ({items.length})</h2>
-        {items.length === 0 && <p>Belum ada baris katalog di Supabase. Jalankan SQL setup.</p>}
-        {items.map((item, i) => <article key={item.id} style={{ display: "flex", gap: 14, alignItems: "center", padding: "14px 0", borderTop: "1px solid #d1ccc3" }}>
-          <div style={{ position: "relative", width: 72, height: 84, flexShrink: 0, background: "#fff" }}>{item.image && <Image src={item.image} alt="" fill sizes="72px" style={{ objectFit: "contain" }} unoptimized />}</div>
-          <div style={{ minWidth: 0, flex: 1 }}><b>{String(i + 1).padStart(2, "0")} — {item.name}</b><small style={{ display: "block", color: "#77736e", overflowWrap: "anywhere" }}>{item.id}</small>
-            <button type="button" onClick={() => { setForm(item); setEditing(true); setMessage(""); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</button>{" "}<button type="button" onClick={() => void remove(item)}>Hapus</button>
-          </div>
-        </article>)}
-      </section>
-    </div>
-    <h2 style={{ fontSize: 30, margin: "32px 0 18px" }}>Teks halaman katalog</h2>
-    {contentTab(katalogFields)}
-    </>}
-
     {tab === "beranda" && contentTab(homeFields)}
     {tab === "halaman" && <>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
@@ -331,6 +307,29 @@ export default function AdminPage() {
           <button key={section} type="button" className="button" style={{ background: pageSection === section ? "var(--ink)" : "#fff", color: pageSection === section ? "#fff" : "var(--ink)" }} onClick={() => { setPageSection(section); if (section !== "seo") setPreviewPage(section); }}>{section === "katalog" ? "Katalog" : section === "kontak" ? "Kontak" : section === "printing" ? "Printing" : section === "sewa" ? "Sewa Jersey" : section === "proses" ? "Proses" : section === "partner" ? "Partner" : "SEO"}</button>
         ))}
       </div>
+      {pageSection === "katalog" && <>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: 35, alignItems: "start" }}>
+        <form onSubmit={save} style={{ background: "#e7e0d6", padding: 24 }}>
+          <h2 style={{ fontSize: 30, marginBottom: 20 }}>{editing ? "Edit desain" : "Tambah desain"}</h2>
+          <label>ID unik<input required disabled={editing} pattern="[a-zA-Z0-9_-]+" title="Pakai huruf, angka, - atau _" value={form.id} onChange={(e) => setForm({ ...form, id: e.target.value })} style={fieldStyle} /></label>
+          <label>Nama<input required maxLength={80} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} style={fieldStyle} /></label>
+          <label>Upload gambar (JPG/PNG/WebP, maks 5 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void upload(e.target.files?.[0])} style={fieldStyle} /></label>
+          <button className="button primary" disabled={busy}>{busy ? "Memproses…" : editing ? "Simpan perubahan" : "Tambah desain"}</button>{" "}
+          <button type="button" className="button dark" onClick={() => { setForm(empty); setEditing(false); setMessage(""); }}>Reset</button>
+        </form>
+        <section><h2 style={{ fontSize: 30, marginBottom: 18 }}>Desain tersimpan ({items.length})</h2>
+          {items.length === 0 && <p>Belum ada baris katalog di Supabase. Jalankan SQL setup.</p>}
+          {items.map((item, i) => <article key={item.id} style={{ display: "flex", gap: 14, alignItems: "center", padding: "14px 0", borderTop: "1px solid #d1ccc3" }}>
+            <div style={{ position: "relative", width: 72, height: 84, flexShrink: 0, background: "#fff" }}>{item.image && <Image src={item.image} alt="" fill sizes="72px" style={{ objectFit: "contain" }} unoptimized />}</div>
+            <div style={{ minWidth: 0, flex: 1 }}><b>{String(i + 1).padStart(2, "0")} — {item.name}</b><small style={{ display: "block", color: "#77736e", overflowWrap: "anywhere" }}>{item.id}</small>
+              <button type="button" onClick={() => { setForm(item); setEditing(true); setMessage(""); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</button>{" "}<button type="button" onClick={() => void remove(item)}>Hapus</button>
+            </div>
+          </article>)}
+        </section>
+      </div>
+      <h2 style={{ fontSize: 30, margin: "32px 0 18px" }}>Teks halaman katalog</h2>
+      {contentTab(katalogFields)}
+      </>}
       {pageSection === "kontak" && contentTab(contactFields)}
       {pageSection === "printing" && contentTab(printingFields)}
       {pageSection === "sewa" && contentTab(sewaFields)}
