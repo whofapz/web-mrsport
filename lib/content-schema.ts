@@ -86,6 +86,10 @@ export const homeFields: ContentField[] = [
   { key: "home.cta.copy", label: "CTA akhir — paragraf" },
   { key: "home.cta.button", label: "CTA akhir — teks tombol utama" },
   { key: "home.cta.button2", label: "CTA akhir — teks tombol kedua" },
+  { key: "image.logo", label: "Logo website (header & footer)" },
+  { key: "image.hero", label: "Foto latar hero" },
+  { key: "image.printing", label: "Foto produksi printing" },
+  { key: "image.jahit", label: "Foto proses jahit" },
 ];
 
 export const contactFields: ContentField[] = [
@@ -140,6 +144,7 @@ export const sewaFields: ContentField[] = [
   { key: "sewa.terms.3", label: "Syarat 3" },
   { key: "sewa.terms.4", label: "Syarat 4" },
   { key: "sewa.button", label: "Teks tombol WhatsApp" },
+  { key: "image.sewa", label: "Foto sewa jersey" },
 ];
 
 export const contentDefaults: Record<string, string> = {

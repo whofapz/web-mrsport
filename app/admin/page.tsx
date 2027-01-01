@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { supabase } from "@/lib/supabase";
 import type { JerseyItem } from "@/data/catalog";
-import { contentDefaults, homeFields, contactFields, imageFields, printingFields, sewaFields, type ContentField } from "@/lib/content-schema";
+import { contentDefaults, homeFields, contactFields, printingFields, sewaFields, type ContentField } from "@/lib/content-schema";
 
 const empty: JerseyItem = { id: "", name: "", base: "#8e1c2e", accent: "#0d0d0f", ink: "#f4f0e8", pattern: "stripe", number: "10", note: "", image: "" };
 const fieldStyle = { display: "block", width: "100%", padding: "11px", margin: "6px 0 14px", border: "1px solid #d1ccc3", background: "#fff", color: "#101012" };
@@ -12,7 +12,6 @@ const tabs = [
   { id: "beranda", label: "Beranda" },
   { id: "katalog", label: "Katalog" },
   { id: "kontak", label: "Kontak" },
-  { id: "gambar", label: "Gambar" },
   { id: "halaman", label: "Halaman" },
 ] as const;
 type TabId = (typeof tabs)[number]["id"];
@@ -173,7 +172,11 @@ export default function AdminPage() {
   const resetBtn = { marginBottom: 14, padding: "4px 10px", fontSize: 10, border: "1px solid #d1ccc3", background: "#fff", color: "#555" };
 
   const groupTitle = (f: ContentField) => {
-    if (f.key.startsWith("image.")) return f.label;
+    if (f.key === "image.logo") return "Logo Website";
+    if (f.key === "image.hero") return "Hero";
+    if (f.key === "image.printing") return "Kenapa MR Sport";
+    if (f.key === "image.jahit") return "Proses";
+    if (f.key === "image.sewa") return "Foto Sewa";
     if (f.key.startsWith("home.hero.")) return "Hero";
     if (f.key.startsWith("home.marquee.")) return "Marquee";
     if (f.key.startsWith("home.collection.")) return "Koleksi";
@@ -196,7 +199,7 @@ export default function AdminPage() {
     return "Lainnya";
   };
 
-  const contentTab = (fields: ContentField[], withUpload = false) => {
+  const contentTab = (fields: ContentField[]) => {
     const grouped = fields.reduce<[string, ContentField[]][]>((acc, f) => {
       const title = groupTitle(f);
       const found = acc.find(([t]) => t === title);
@@ -222,7 +225,7 @@ export default function AdminPage() {
                   ) : (
                     <input maxLength={1000} value={values[f.key] ?? ""} onChange={(e) => setValues({ ...values, [f.key]: e.target.value })} style={fieldStyle} />
                   )}
-                  {withUpload && (
+                  {f.key.startsWith("image.") && (
                     <>
                       <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void uploadContent(f.key, e.target.files?.[0])} style={fieldStyle} />
                       <small style={{ display: "block", color: "#77736e", marginBottom: 12, overflowWrap: "anywhere" }}>URL sekarang: {values[f.key]}</small>
@@ -303,7 +306,6 @@ export default function AdminPage() {
 
     {tab === "beranda" && contentTab(homeFields)}
     {tab === "kontak" && contentTab(contactFields)}
-    {tab === "gambar" && contentTab(imageFields, true)}
     {tab === "halaman" && <>
       <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
         {(["printing", "sewa"] as const).map((section) => (
