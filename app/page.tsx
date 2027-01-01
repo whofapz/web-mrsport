@@ -6,10 +6,9 @@ import Hero from "@/components/Hero";
 import Jersey from "@/components/Jersey";
 import Reveal from "@/components/Reveal";
 import TestimonialSlider from "@/components/TestimonialSlider";
-import { catalog } from "@/data/catalog";
+import { getCatalog } from "@/lib/catalog";
 
 const wa = whatsappUrl("Halo MR Sport, saya ingin konsultasi jersey custom.");
-const featured = catalog.slice(0, 3);
 
 const faqs = [
   { q: "Berapa lama produksi jersey?", a: "Rata-rata 10 hari kerja setelah desain disetujui dan DP masuk. Untuk jumlah besar atau musim ramai, admin akan menginformasikan estimasi pastinya." },
@@ -19,7 +18,9 @@ const faqs = [
   { q: "Bisa kirim ke luar Jogja?", a: "Bisa, kami kirim ke seluruh Indonesia dan kamu bisa mendapatkan diskon ongkir." },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const featured = (await getCatalog()).slice(0, 3);
+
   return (
     <main>
       <Hero />

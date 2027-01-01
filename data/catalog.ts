@@ -1,10 +1,12 @@
+export const patterns = ["stripe", "sash", "half", "yoke", "pin", "fade", "block"] as const;
+
 export type JerseyItem = {
   id: string;
   name: string;
   base: string;
   accent: string;
   ink: string;
-  pattern: "stripe" | "sash" | "half" | "yoke" | "pin" | "fade" | "block";
+  pattern: (typeof patterns)[number];
   number: string;
   note: string;
   image: string;

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { catalog, type JerseyItem } from "@/data/catalog";
+import type { JerseyItem } from "@/data/catalog";
 import { whatsappUrl } from "@/config/site";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 
@@ -10,7 +10,7 @@ function orderLink(item: JerseyItem) {
   return whatsappUrl(`Halo MR Sport, saya mau pesan desain ini:\n\nDesain: ${item.name}\nCatatan: ${item.note}\n\nMohon info harga dan estimasi produksinya.`);
 }
 
-export default function CatalogExplorer() {
+export default function CatalogExplorer({ catalog }: { catalog: JerseyItem[] }) {
   const [selected, setSelected] = useState<JerseyItem | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);
