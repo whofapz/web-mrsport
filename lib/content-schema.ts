@@ -113,6 +113,35 @@ export const imageFields: ContentField[] = [
   { key: "image.sewa", label: "Foto halaman sewa jersey" },
 ];
 
+export const printingFields: ContentField[] = [
+  { key: "printing.hero.kicker", label: "Hero — teks kecil atas" },
+  { key: "printing.hero.title", label: "Hero — judul baris 1" },
+  { key: "printing.hero.titleAccent", label: "Hero — judul baris 2 (miring)" },
+  { key: "printing.hero.text", label: "Hero — paragraf pengantar", type: "textarea" },
+  { key: "printing.method1.title", label: "Metode 1 — judul" },
+  { key: "printing.method1.text", label: "Metode 1 — teks", type: "textarea" },
+  { key: "printing.method2.title", label: "Metode 2 — judul" },
+  { key: "printing.method2.text", label: "Metode 2 — teks", type: "textarea" },
+  { key: "printing.method3.title", label: "Metode 3 — judul" },
+  { key: "printing.method3.text", label: "Metode 3 — teks", type: "textarea" },
+  { key: "printing.bahan.title", label: "Bahan — judul" },
+  { key: "printing.bahan.copy", label: "Bahan — isi paragraf", type: "textarea" },
+  { key: "printing.button", label: "Teks tombol WhatsApp" },
+];
+
+export const sewaFields: ContentField[] = [
+  { key: "sewa.hero.kicker", label: "Hero — teks kecil atas" },
+  { key: "sewa.hero.title", label: "Hero — judul baris 1" },
+  { key: "sewa.hero.titleAccent", label: "Hero — judul baris 2 (miring)" },
+  { key: "sewa.hero.text", label: "Hero — paragraf pengantar", type: "textarea" },
+  { key: "sewa.terms.title", label: "Syarat — judul bagian" },
+  { key: "sewa.terms.1", label: "Syarat 1" },
+  { key: "sewa.terms.2", label: "Syarat 2" },
+  { key: "sewa.terms.3", label: "Syarat 3" },
+  { key: "sewa.terms.4", label: "Syarat 4" },
+  { key: "sewa.button", label: "Teks tombol WhatsApp" },
+];
+
 export const contentDefaults: Record<string, string> = {
   "home.hero.kicker": "MR Sport Apparel · Segoroyoso, Bantul",
   "home.hero.title": "Jersey yang bikin",
@@ -212,4 +241,27 @@ export const contentDefaults: Record<string, string> = {
   "image.printing": "/images/printing.jpeg",
   "image.jahit": "/images/jahit.jpeg",
   "image.sewa": "/images/sewa.jpeg",
+  "printing.hero.kicker": "Layanan / Printing",
+  "printing.hero.title": "Detail yang",
+  "printing.hero.titleAccent": "tidak pudar.",
+  "printing.hero.text": "Pilih teknik yang pas untuk desain dan bahan jersey tim kamu. Admin bantu rekomendasi yang masuk akal.",
+  "printing.method1.title": "Sublimasi full print",
+  "printing.method1.text": "Warna dan grafis menyatu dengan serat kain. Standar jersey dengan desain penuh.",
+  "printing.method2.title": "Sablon",
+  "printing.method2.text": "Untuk logo sponsor atau tulisan pada area cetak tertentu di jersey.",
+  "printing.method3.title": "Bordir",
+  "printing.method3.text": "Detail yang terlihat premium untuk logo tim, patch, dan apparel pendamping.",
+  "printing.bahan.title": "Bahan yang bisa dipilih",
+  "printing.bahan.copy": "Dry-fit untuk aktivitas intens dan cepat kering. Milano dengan tekstur sporty yang lebih tebal. Benzema untuk rasa ringan dan tampilan premium. Ketiganya nyaman untuk aktivitas tim. Pilihan bahan lain juga tersedia. Hubungi admin untuk melihat opsi dan menentukan bahan yang sesuai dengan kebutuhan tim. Sampel bahan dan harga final dikonfirmasi admin sebelum produksi.",
+  "printing.button": "Tanya bahan & printing",
+  "sewa.hero.kicker": "Sewa jersey",
+  "sewa.hero.title": "Butuh cepat?",
+  "sewa.hero.titleAccent": "Sewa aja.",
+  "sewa.hero.text": "Turnamen dadakan atau event sekolah yang butuh jersey lengkap. Cek stok ukuran dan jadwal lewat chat.",
+  "sewa.terms.title": "Syarat & ketentuan",
+  "sewa.terms.1": "KTP atau identitas penanggung jawab sebagai jaminan.",
+  "sewa.terms.2": "Jersey dikembalikan dalam keadaan kotor.",
+  "sewa.terms.3": "Keterlambatan pengembalian dikenakan biaya tambahan.",
+  "sewa.terms.4": "Ketersediaan ukuran dan tanggal dikonfirmasi admin.",
+  "sewa.button": "Cek ketersediaan",
 };

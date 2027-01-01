@@ -4,15 +4,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { supabase } from "@/lib/supabase";
 import type { JerseyItem } from "@/data/catalog";
-import { contentDefaults, homeFields, contactFields, imageFields, type ContentField } from "@/lib/content-schema";
+import { contentDefaults, homeFields, contactFields, imageFields, printingFields, sewaFields, type ContentField } from "@/lib/content-schema";
 
 const empty: JerseyItem = { id: "", name: "", base: "#8e1c2e", accent: "#0d0d0f", ink: "#f4f0e8", pattern: "stripe", number: "10", note: "", image: "" };
 const fieldStyle = { display: "block", width: "100%", padding: "11px", margin: "6px 0 14px", border: "1px solid #d1ccc3", background: "#fff", color: "#101012" };
 const tabs = [
-  { id: "katalog", label: "Katalog" },
   { id: "beranda", label: "Beranda" },
+  { id: "katalog", label: "Katalog" },
   { id: "kontak", label: "Kontak" },
   { id: "gambar", label: "Gambar" },
+  { id: "halaman", label: "Halaman" },
 ] as const;
 type TabId = (typeof tabs)[number]["id"];
 
@@ -25,10 +26,11 @@ export default function AdminPage() {
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const [tab, setTab] = useState<TabId>("katalog");
+  const [tab, setTab] = useState<TabId>("beranda");
   const [values, setValues] = useState<Record<string, string>>(contentDefaults);
   const [savedValues, setSavedValues] = useState<Record<string, string>>(contentDefaults);
-  const [previewPage, setPreviewPage] = useState<"beranda" | "kontak" | "katalog">("beranda");
+  const [previewPage, setPreviewPage] = useState<"beranda" | "kontak" | "katalog" | "printing" | "sewa">("beranda");
+  const [pageSection, setPageSection] = useState<"printing" | "sewa">("printing");
   const [previewWidth, setPreviewWidth] = useState<"desktop" | "mobile">("desktop");
   const previewRef = useRef<HTMLIFrameElement>(null);
   const draftCatalog = useMemo(() => {
@@ -184,6 +186,13 @@ export default function AdminPage() {
     if (f.key.startsWith("home.cta.")) return "CTA Penutup";
     if (f.key.startsWith("kontak.")) return "Halaman Kontak";
     if (f.key.startsWith("site.")) return "Info Kontak & Sosmed";
+    if (f.key.startsWith("printing.hero.")) return "Hero";
+    if (f.key.startsWith("printing.method")) return "Metode Printing";
+    if (f.key.startsWith("printing.bahan.")) return "Bahan";
+    if (f.key === "printing.button") return "Tombol";
+    if (f.key.startsWith("sewa.hero.")) return "Hero";
+    if (f.key.startsWith("sewa.terms.")) return "Syarat & Ketentuan";
+    if (f.key === "sewa.button") return "Tombol";
     return "Lainnya";
   };
 
@@ -267,7 +276,7 @@ export default function AdminPage() {
     <header style={{ display: "flex", justifyContent: "space-between", gap: 20, alignItems: "center", marginBottom: 35 }}><div><p className="eyebrow">MR SPORT / ADMIN</p><h1 style={{ fontSize: 48 }}>Dashboard</h1><p>Login: {user}</p></div><button className="button dark" onClick={signOut}>Keluar</button></header>
     <p role="status">{message}</p>
     <nav style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 30 }}>
-      {tabs.map((tItem) => <button key={tItem.id} type="button" className="button" style={{ background: tab === tItem.id ? "var(--ink)" : "#fff", color: tab === tItem.id ? "#fff" : "var(--ink)" }} onClick={() => { setTab(tItem.id); setPreviewPage(tItem.id === "kontak" ? "kontak" : tItem.id === "katalog" ? "katalog" : "beranda"); }}>{tItem.label}</button>)}
+      {tabs.map((tItem) => <button key={tItem.id} type="button" className="button" style={{ background: tab === tItem.id ? "var(--ink)" : "#fff", color: tab === tItem.id ? "#fff" : "var(--ink)" }} onClick={() => { setTab(tItem.id); setPreviewPage(tItem.id === "kontak" ? "kontak" : tItem.id === "katalog" ? "katalog" : tItem.id === "halaman" ? pageSection : "beranda"); }}>{tItem.label}</button>)}
     </nav>
 
     <div style={{ display: "grid", gridTemplateColumns: "minmax(340px, 1fr) minmax(0, 1.2fr)", gap: 30, alignItems: "start" }}>
@@ -278,7 +287,6 @@ export default function AdminPage() {
         <label>ID unik<input required disabled={editing} pattern="[a-zA-Z0-9_-]+" title="Pakai huruf, angka, - atau _" value={form.id} onChange={(e) => setForm({ ...form, id: e.target.value })} style={fieldStyle} /></label>
         <label>Nama<input required maxLength={80} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} style={fieldStyle} /></label>
         <label>Upload gambar (JPG/PNG/WebP, maks 5 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void upload(e.target.files?.[0])} style={fieldStyle} /></label>
-        <label>URL gambar<input required type="url" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} style={fieldStyle} /></label>
         <button className="button primary" disabled={busy}>{busy ? "Memproses…" : editing ? "Simpan perubahan" : "Tambah desain"}</button>{" "}
         <button type="button" className="button dark" onClick={() => { setForm(empty); setEditing(false); setMessage(""); }}>Reset</button>
       </form>
@@ -296,6 +304,14 @@ export default function AdminPage() {
     {tab === "beranda" && contentTab(homeFields)}
     {tab === "kontak" && contentTab(contactFields)}
     {tab === "gambar" && contentTab(imageFields, true)}
+    {tab === "halaman" && <>
+      <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
+        {(["printing", "sewa"] as const).map((section) => (
+          <button key={section} type="button" className="button" style={{ background: pageSection === section ? "var(--ink)" : "#fff", color: pageSection === section ? "#fff" : "var(--ink)" }} onClick={() => { setPageSection(section); setPreviewPage(section); }}>{section === "printing" ? "Printing" : "Sewa Jersey"}</button>
+        ))}
+      </div>
+      {pageSection === "printing" ? contentTab(printingFields) : contentTab(sewaFields)}
+    </>}
     </div>
     {previewPanel}
     </div>
