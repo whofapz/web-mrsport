@@ -27,6 +27,7 @@ export default function AdminPage() {
   const [message, setMessage] = useState("");
   const [tab, setTab] = useState<TabId>("katalog");
   const [values, setValues] = useState<Record<string, string>>(contentDefaults);
+  const [savedValues, setSavedValues] = useState<Record<string, string>>(contentDefaults);
   const [previewPage, setPreviewPage] = useState<"beranda" | "kontak" | "katalog">("beranda");
   const [previewWidth, setPreviewWidth] = useState<"desktop" | "mobile">("desktop");
   const previewRef = useRef<HTMLIFrameElement>(null);
@@ -53,6 +54,7 @@ export default function AdminPage() {
     if (contentRes.data) {
       const rows = Object.fromEntries(contentRes.data.map((row) => [row.key, row.value ?? ""]));
       setValues({ ...contentDefaults, ...rows });
+      setSavedValues({ ...contentDefaults, ...rows });
     } else if (contentRes.error) setMessage(contentRes.error.message);
   }, []);
 
@@ -88,7 +90,7 @@ export default function AdminPage() {
   async function signOut() {
     if (!supabase) return;
     await supabase.auth.signOut({ scope: "local" });
-    setUser(null); setItems([]); setForm(empty); setValues(contentDefaults); setMessage("");
+    setUser(null); setItems([]); setForm(empty); setValues(contentDefaults); setSavedValues(contentDefaults); setMessage("");
   }
 
   async function save(e: React.FormEvent) {
@@ -157,6 +159,7 @@ export default function AdminPage() {
     setBusy(false);
     if (failed?.error) { setMessage(`Gagal simpan: ${failed.error.message}`); return; }
     setMessage("Perubahan tersimpan dan langsung tampil di halaman publik.");
+    setSavedValues(values);
     await load(); await bustCache();
   }
 
@@ -167,32 +170,68 @@ export default function AdminPage() {
   };
   const resetBtn = { marginBottom: 14, padding: "4px 10px", fontSize: 10, border: "1px solid #d1ccc3", background: "#fff", color: "#555" };
 
-  const contentTab = (fields: ContentField[], withUpload = false) => (
-    <form onSubmit={(e) => { e.preventDefault(); void saveContent(fields); }} style={{ background: "#e7e0d6", padding: 24, marginBottom: 30 }}>
-      <button type="button" onClick={() => resetAll(fields)} style={{ ...resetBtn, marginBottom: 18 }}>Reset semua</button>
-      {fields.map((f) => (
-        <div key={f.key}>
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "center" }}>
-            <span>{f.label}</span>
-            <button type="button" onClick={() => resetField(f.key)} style={resetBtn}>Reset</button>
-          </div>
-          {f.type === "textarea" ? (
-            <textarea rows={3} maxLength={2000} value={values[f.key] ?? ""} onChange={(e) => setValues({ ...values, [f.key]: e.target.value })} style={fieldStyle} />
-          ) : (
-            <input maxLength={1000} value={values[f.key] ?? ""} onChange={(e) => setValues({ ...values, [f.key]: e.target.value })} style={fieldStyle} />
-          )}
+  const groupTitle = (f: ContentField) => {
+    if (f.key.startsWith("image.")) return f.label;
+    if (f.key.startsWith("home.hero.")) return "Hero";
+    if (f.key.startsWith("home.marquee.")) return "Marquee";
+    if (f.key.startsWith("home.collection.")) return "Koleksi";
+    if (f.key.startsWith("home.manifesto.")) return "Manifesto";
+    if (f.key.startsWith("home.why.")) return "Kenapa MR Sport";
+    if (f.key.startsWith("home.proses.")) return "Proses";
+    if (f.key.startsWith("home.offer.")) return "Penawaran";
+    if (f.key.startsWith("home.social.")) return "Testimoni";
+    if (f.key.startsWith("home.faq")) return "FAQ";
+    if (f.key.startsWith("home.cta.")) return "CTA Penutup";
+    if (f.key.startsWith("kontak.")) return "Halaman Kontak";
+    if (f.key.startsWith("site.")) return "Info Kontak & Sosmed";
+    return "Lainnya";
+  };
+
+  const contentTab = (fields: ContentField[], withUpload = false) => {
+    const grouped = fields.reduce<[string, ContentField[]][]>((acc, f) => {
+      const title = groupTitle(f);
+      const found = acc.find(([t]) => t === title);
+      if (found) found[1].push(f);
+      else acc.push([title, [f]]);
+      return acc;
+    }, []);
+    const dirty = fields.some((f) => (values[f.key] ?? "") !== (savedValues[f.key] ?? ""));
+    return (
+      <form onSubmit={(e) => { e.preventDefault(); void saveContent(fields); }} style={{ marginBottom: 30 }}>
+        {grouped.map(([title, group]) => (
+          <details key={title} style={{ background: "#e7e0d6", border: "1px solid #d1ccc3", padding: "12px 16px", marginBottom: 10 }}>
+            <summary style={{ cursor: "pointer", fontWeight: 700, fontSize: 13 }}>{title} <small style={{ color: "#77736e" }}>({group.length})</small></summary>
+            <div style={{ paddingTop: 12 }}>
+              {group.map((f) => (
+                <div key={f.key}>
+                  <div style={{ display: "flex", justifyContent: "space-between", gap: 10, alignItems: "center" }}>
+                    <span>{f.label}</span>
+                    <button type="button" onClick={() => resetField(f.key)} style={resetBtn}>Reset</button>
+                  </div>
+                  {f.type === "textarea" ? (
+                    <textarea rows={3} maxLength={2000} value={values[f.key] ?? ""} onChange={(e) => setValues({ ...values, [f.key]: e.target.value })} style={fieldStyle} />
+                  ) : (
+                    <input maxLength={1000} value={values[f.key] ?? ""} onChange={(e) => setValues({ ...values, [f.key]: e.target.value })} style={fieldStyle} />
+                  )}
+                  {withUpload && (
+                    <>
+                      <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void uploadContent(f.key, e.target.files?.[0])} style={fieldStyle} />
+                      <small style={{ display: "block", color: "#77736e", marginBottom: 12, overflowWrap: "anywhere" }}>URL sekarang: {values[f.key]}</small>
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
+          </details>
+        ))}
+        <div style={{ position: "sticky", bottom: 0, display: "flex", gap: 10, alignItems: "center", background: "#e7e0d6", borderTop: "1px solid #d1ccc3", padding: "14px 16px" }}>
+          <button className="button primary" disabled={busy}>{busy ? "Menyimpan…" : "Simpan"}</button>
+          <button type="button" className="button" onClick={() => resetAll(fields)}>Reset semua</button>
+          <small style={{ color: dirty ? "#c04a5b" : "#77736e", fontWeight: 700 }}>{dirty ? "Ada perubahan belum disimpan" : "Tidak ada perubahan"}</small>
         </div>
-      ))}
-      {withUpload && fields.map((f) => (
-        <label key={`upload-${f.key}`} style={{ display: "block" }}>
-          Upload {f.label}
-          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void uploadContent(f.key, e.target.files?.[0])} style={fieldStyle} />
-          <small style={{ display: "block", color: "#77736e", marginBottom: 12, overflowWrap: "anywhere" }}>URL sekarang: {values[f.key]}</small>
-        </label>
-      ))}
-      <button className="button primary" disabled={busy}>{busy ? "Menyimpan…" : "Simpan"}</button>
-    </form>
-  );
+      </form>
+    );
+  };
 
   if (!supabase) return <main className="section"><h1>Admin belum dikonfigurasi</h1><p>Isi NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_ANON_KEY di .env.local atau Vercel.</p></main>;
   if (user === undefined) return <main className="section">Memeriksa sesi…</main>;
@@ -241,7 +280,7 @@ export default function AdminPage() {
         <label>Upload gambar (JPG/PNG/WebP, maks 5 MB)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void upload(e.target.files?.[0])} style={fieldStyle} /></label>
         <label>URL gambar<input required type="url" value={form.image} onChange={(e) => setForm({ ...form, image: e.target.value })} style={fieldStyle} /></label>
         <button className="button primary" disabled={busy}>{busy ? "Memproses…" : editing ? "Simpan perubahan" : "Tambah desain"}</button>{" "}
-        {editing && <button type="button" className="button dark" onClick={() => { setForm(empty); setEditing(false); }}>Batal</button>}
+        <button type="button" className="button dark" onClick={() => { setForm(empty); setEditing(false); setMessage(""); }}>Reset</button>
       </form>
       <section><h2 style={{ fontSize: 30, marginBottom: 18 }}>Desain tersimpan ({items.length})</h2>
         {items.length === 0 && <p>Belum ada baris katalog di Supabase. Jalankan SQL setup.</p>}
