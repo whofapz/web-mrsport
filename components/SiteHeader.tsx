@@ -3,7 +3,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { whatsappUrl } from "@/config/site";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 
 const links = [
@@ -15,9 +14,7 @@ const links = [
   { href: "/kontak", label: "Kontak" },
 ];
 
-const wa = whatsappUrl("Halo MR Sport, saya ingin konsultasi jersey custom.");
-
-export default function SiteHeader() {
+export default function SiteHeader({ logo, wa }: { logo: string; wa: string }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -33,7 +30,7 @@ export default function SiteHeader() {
   return (
     <header className="nav">
       <Link className="brand" href="/" onClick={() => setOpen(false)} aria-label="MR Sport Apparel">
-        <Image className="brand-logo" src="/images/logo.jpeg" alt="MR Sport Apparel" width={42} height={42} priority />
+        <Image className="brand-logo" src={logo} alt="MR Sport Apparel" width={42} height={42} priority />
         <span>MR SPORT<small>APPAREL</small></span>
       </Link>
 

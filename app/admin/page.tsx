@@ -4,9 +4,17 @@ import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { supabase } from "@/lib/supabase";
 import { patterns, type JerseyItem } from "@/data/catalog";
+import { contentDefaults, homeFields, contactFields, imageFields, type ContentField } from "@/lib/content-schema";
 
 const empty: JerseyItem = { id: "", name: "", base: "#8e1c2e", accent: "#0d0d0f", ink: "#f4f0e8", pattern: "stripe", number: "10", note: "", image: "" };
 const fieldStyle = { display: "block", width: "100%", padding: "11px", margin: "6px 0 14px", border: "1px solid #d1ccc3", background: "#fff", color: "#101012" };
+const tabs = [
+  { id: "katalog", label: "Katalog" },
+  { id: "beranda", label: "Beranda" },
+  { id: "kontak", label: "Kontak" },
+  { id: "gambar", label: "Gambar" },
+] as const;
+type TabId = (typeof tabs)[number]["id"];
 
 export default function AdminPage() {
   const [email, setEmail] = useState("");
@@ -17,12 +25,21 @@ export default function AdminPage() {
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [tab, setTab] = useState<TabId>("katalog");
+  const [values, setValues] = useState<Record<string, string>>(contentDefaults);
 
   const load = useCallback(async () => {
     if (!supabase) return;
-    const { data, error } = await supabase.from("catalog").select("id,name,base,accent,ink,pattern,number,note,image").order("sort_order", { ascending: true });
-    if (error) setMessage(error.message);
-    else setItems((data ?? []) as JerseyItem[]);
+    const [catalogRes, contentRes] = await Promise.all([
+      supabase.from("catalog").select("id,name,base,accent,ink,pattern,number,note,image").order("sort_order", { ascending: true }),
+      supabase.from("content").select("key,value"),
+    ]);
+    if (catalogRes.error) setMessage(catalogRes.error.message);
+    else setItems((catalogRes.data ?? []) as JerseyItem[]);
+    if (contentRes.data) {
+      const rows = Object.fromEntries(contentRes.data.map((row) => [row.key, row.value ?? ""]));
+      setValues({ ...contentDefaults, ...rows });
+    } else if (contentRes.error) setMessage(contentRes.error.message);
   }, []);
 
   useEffect(() => {
@@ -43,13 +60,13 @@ export default function AdminPage() {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (error) setMessage("Login gagal. Periksa email dan password.");
-    else { setUser(data.user.email ?? email); await load(); }
+    else { setUser(data.user?.email ?? email); await load(); }
   }
 
   async function signOut() {
     if (!supabase) return;
     await supabase.auth.signOut({ scope: "local" });
-    setUser(null); setItems([]); setForm(empty); setMessage("");
+    setUser(null); setItems([]); setForm(empty); setValues(contentDefaults); setMessage("");
   }
 
   async function save(e: React.FormEvent) {
@@ -78,13 +95,71 @@ export default function AdminPage() {
     if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024) { setMessage("Pilih gambar JPG, PNG, atau WebP maksimal 5 MB."); return; }
     setBusy(true); setMessage("");
     const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-    const path = `${crypto.randomUUID()}.${ext}`;
+    const path = `katalog/${crypto.randomUUID()}.${ext}`;
     const { error } = await supabase.storage.from("catalog").upload(path, file, { upsert: false, contentType: file.type });
     setBusy(false);
     if (error) { setMessage(`Upload gagal: ${error.message}`); return; }
     const { data } = supabase.storage.from("catalog").getPublicUrl(path);
     setForm((f) => ({ ...f, image: data.publicUrl })); setMessage("Gambar diunggah. Simpan desain untuk menerapkan.");
   }
+
+  async function uploadContent(key: string, file?: File) {
+    if (!supabase || !file) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024) { setMessage("Pilih gambar JPG, PNG, atau WebP maksimal 5 MB."); return; }
+    setBusy(true); setMessage("");
+    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+    const path = `konten/${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase.storage.from("catalog").upload(path, file, { upsert: false, contentType: file.type });
+    setBusy(false);
+    if (error) { setMessage(`Upload gagal: ${error.message}`); return; }
+    const { data } = supabase.storage.from("catalog").getPublicUrl(path);
+    setValues((v) => ({ ...v, [key]: data.publicUrl })); setMessage(`Gambar ${key} diunggah. Klik Simpan untuk menerapkan.`);
+  }
+
+  async function saveContent(fields: ContentField[]) {
+    if (!supabase) return;
+    const db = supabase;
+    setBusy(true); setMessage("");
+    const ops = fields.map(async (f) => {
+      const value = (values[f.key] ?? "").trim();
+      if (f.key === "site.whatsapp" && value) {
+        const digits = value.replace(/[^0-9]/g, "");
+        setValues((v) => ({ ...v, "site.whatsapp": digits }));
+        if (digits !== value) return db.from("content").upsert({ key: f.key, value: digits });
+      }
+      if (!value || value === contentDefaults[f.key]) return db.from("content").delete().eq("key", f.key);
+      return db.from("content").upsert({ key: f.key, value });
+    });
+    const results = await Promise.all(ops);
+    const failed = results.find((r) => r.error);
+    setBusy(false);
+    if (failed?.error) { setMessage(`Gagal simpan: ${failed.error.message}`); return; }
+    setMessage("Perubahan tersimpan. Halaman publik memperbarui dalam ±1 menit.");
+    await load();
+  }
+
+  const contentTab = (fields: ContentField[], withUpload = false) => (
+    <form onSubmit={(e) => { e.preventDefault(); void saveContent(fields); }} style={{ background: "#e7e0d6", padding: 24, marginBottom: 30 }}>
+      {fields.map((f) => (
+        <label key={f.key} style={{ display: "block" }}>
+          {f.label}
+          {f.type === "textarea" ? (
+            <textarea rows={3} maxLength={2000} value={values[f.key] ?? ""} onChange={(e) => setValues({ ...values, [f.key]: e.target.value })} style={fieldStyle} />
+          ) : (
+            <input maxLength={1000} value={values[f.key] ?? ""} onChange={(e) => setValues({ ...values, [f.key]: e.target.value })} style={fieldStyle} />
+          )}
+        </label>
+      ))}
+      {withUpload && fields.map((f) => (
+        <label key={`upload-${f.key}`} style={{ display: "block" }}>
+          Upload {f.label}
+          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => void uploadContent(f.key, e.target.files?.[0])} style={fieldStyle} />
+          <small style={{ display: "block", color: "#77736e", marginBottom: 12, overflowWrap: "anywhere" }}>URL sekarang: {values[f.key]}</small>
+        </label>
+      ))}
+      <button className="button primary" disabled={busy}>{busy ? "Menyimpan…" : "Simpan"}</button>
+    </form>
+  );
 
   if (!supabase) return <main className="section"><h1>Admin belum dikonfigurasi</h1><p>Isi NEXT_PUBLIC_SUPABASE_URL dan NEXT_PUBLIC_SUPABASE_ANON_KEY di .env.local atau Vercel.</p></main>;
   if (user === undefined) return <main className="section">Memeriksa sesi…</main>;
@@ -99,9 +174,13 @@ export default function AdminPage() {
   </main>;
 
   return <main className="section" style={{ maxWidth: 1100, margin: "auto" }}>
-    <header style={{ display: "flex", justifyContent: "space-between", gap: 20, alignItems: "center", marginBottom: 35 }}><div><p className="eyebrow">MR SPORT / ADMIN</p><h1 style={{ fontSize: 48 }}>Katalog desain</h1><p>Login: {user}</p></div><button className="button dark" onClick={signOut}>Keluar</button></header>
+    <header style={{ display: "flex", justifyContent: "space-between", gap: 20, alignItems: "center", marginBottom: 35 }}><div><p className="eyebrow">MR SPORT / ADMIN</p><h1 style={{ fontSize: 48 }}>Dashboard</h1><p>Login: {user}</p></div><button className="button dark" onClick={signOut}>Keluar</button></header>
     <p role="status">{message}</p>
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: 35, alignItems: "start" }}>
+    <nav style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 30 }}>
+      {tabs.map((tItem) => <button key={tItem.id} type="button" className="button" style={{ background: tab === tItem.id ? "var(--ink)" : "#fff", color: tab === tItem.id ? "#fff" : "var(--ink)" }} onClick={() => setTab(tItem.id)}>{tItem.label}</button>)}
+    </nav>
+
+    {tab === "katalog" && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: 35, alignItems: "start" }}>
       <form onSubmit={save} style={{ background: "#e7e0d6", padding: 24 }}>
         <h2 style={{ fontSize: 30, marginBottom: 20 }}>{editing ? "Edit desain" : "Tambah desain"}</h2>
         <label>ID unik<input required disabled={editing} pattern="[a-zA-Z0-9_-]+" title="Pakai huruf, angka, - atau _" value={form.id} onChange={(e) => setForm({ ...form, id: e.target.value })} style={fieldStyle} /></label>
@@ -126,6 +205,10 @@ export default function AdminPage() {
           </div>
         </article>)}
       </section>
-    </div>
+    </div>}
+
+    {tab === "beranda" && contentTab(homeFields)}
+    {tab === "kontak" && contentTab(contactFields)}
+    {tab === "gambar" && contentTab(imageFields, true)}
   </main>;
 }

@@ -1,42 +1,40 @@
 import Link from "next/link";
 import Image from "next/image";
-import { whatsappUrl } from "@/config/site";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 import Hero from "@/components/Hero";
 import Jersey from "@/components/Jersey";
 import Reveal from "@/components/Reveal";
 import TestimonialSlider from "@/components/TestimonialSlider";
 import { getCatalog } from "@/lib/catalog";
-
-const wa = whatsappUrl("Halo MR Sport, saya ingin konsultasi jersey custom.");
-
-const faqs = [
-  { q: "Berapa lama produksi jersey?", a: "Rata-rata 10 hari kerja setelah desain disetujui dan DP masuk. Untuk jumlah besar atau musim ramai, admin akan menginformasikan estimasi pastinya." },
-  { q: "Minimal pesan berapa pcs?", a: "Minimal order 8 pcs. Setiap order 12 pcs free 1 pcs dan berkelipatan." },
-  { q: "Bisa meminta desain sendiri?", a: "Bisa. Kirim referensi, logo, atau sketsa sederhana. Tim desain akan membuatkan mockup untuk disetujui sebelum produksi." },
-  { q: "Bahan apa yang digunakan?", a: "Dry-fit, Milano, dan Benzema. Semua cocok untuk berbagai kebutuhan jersey. Admin akan memberi rekomendasi bahan sesuai anggaran dan kebutuhan tim." },
-  { q: "Bisa kirim ke luar Jogja?", a: "Bisa, kami kirim ke seluruh Indonesia dan kamu bisa mendapatkan diskon ongkir." },
-];
+import { getContent, contentText } from "@/lib/content";
+import { waLink } from "@/lib/wa";
 
 export default async function Home() {
-  const featured = (await getCatalog()).slice(0, 3);
+  const [featuredAll, c] = await Promise.all([getCatalog(), getContent()]);
+  const featured = featuredAll.slice(0, 3);
+  const t = (key: string) => contentText(c, key);
+  const wa = waLink(c, "Halo MR Sport, saya ingin konsultasi jersey custom.");
+  const faqs = [1, 2, 3, 4, 5].map((n) => ({ q: t(`home.faq${n}.q`), a: t(`home.faq${n}.a`) }));
+  const whyItems = [1, 2, 3, 4].map((n) => ({ title: t(`home.why.item${n}.title`), text: t(`home.why.item${n}.text`) }));
+  const steps = [1, 2, 3].map((n) => ({ title: t(`home.proses.step${n}.title`), text: t(`home.proses.step${n}.text`) }));
+  const offerCards = [1, 2, 3].map((n) => ({ title: t(`home.offer.card${n}.title`), items: t(`home.offer.card${n}.items`).split("\n").filter(Boolean) }));
 
   return (
     <main>
       <Hero />
 
       <section className="marquee" aria-hidden="true">
-        <span>DESAIN BEBAS</span><i>✦</i><span>PRINTING TAJAM</span><i>✦</i><span>10 HARI JADI</span><i>✦</i><span>KIRIM SELURUH INDONESIA</span>
+        <span>{t("home.marquee.1")}</span><i>✦</i><span>{t("home.marquee.2")}</span><i>✦</i><span>{t("home.marquee.3")}</span><i>✦</i><span>{t("home.marquee.4")}</span>
       </section>
 
       <section className="section collection" id="koleksi">
         <Reveal>
           <div className="section-head">
             <div>
-              <p className="eyebrow">01 — The lookbook</p>
-              <h2>Cari yang cocok<br /><em>untuk tim kamu.</em></h2>
+              <p className="eyebrow">{t("home.collection.eyebrow")}</p>
+              <h2>{t("home.collection.title")}<br /><em>{t("home.collection.titleAccent")}</em></h2>
             </div>
-            <div className="section-intro"><p>Pilih desain dasar untuk tim kamu. Sesuaikan warna, logo, nama, dan nomor agar cocok dengan cerita tim.</p></div>
+            <div className="section-intro"><p>{t("home.collection.intro")}</p></div>
           </div>
         </Reveal>
 
@@ -60,22 +58,22 @@ export default async function Home() {
         </div>
 
         <div className="catalog-bar">
-          <p>Satu desain, banyak kemungkinan</p>
-          <Link href="/katalog">Lihat semua <b>→</b></Link>
+          <p>{t("home.collection.barText")}</p>
+          <Link href="/katalog">{t("home.collection.barLink")} <b>→</b></Link>
         </div>
       </section>
 
       <section className="manifesto">
         <Reveal>
           <div>
-            <p className="eyebrow">02 — Bukan sekadar seragam</p>
-            <h2>Ini identitas<br /><em>bersama.</em></h2>
+            <p className="eyebrow">{t("home.manifesto.eyebrow")}</p>
+            <h2>{t("home.manifesto.title")}<br /><em>{t("home.manifesto.titleAccent")}</em></h2>
           </div>
         </Reveal>
         <Reveal delay={120}>
           <div className="manifesto-copy">
-            <p>Jersey terbaik bukan yang paling ramai. Tapi yang bikin semua orang di dalamnya merasa: <strong>ini tim kami.</strong></p>
-            <a className="text-link" href={wa}>Mulai dari cerita tim kamu <b><WhatsAppIcon /></b></a>
+            <p>{t("home.manifesto.copy")}</p>
+            <a className="text-link" href={wa}>{t("home.manifesto.link")} <b><WhatsAppIcon /></b></a>
           </div>
         </Reveal>
       </section>
@@ -84,7 +82,7 @@ export default async function Home() {
         <Reveal>
           <div className="why-photo">
             <div className="photo-placeholder">
-              <Image src="/images/printing.jpeg" alt="Mesin mencetak desain sublimasi untuk jersey MR Sport" fill sizes="(max-width: 800px) 100vw, 40vw" quality={100} unoptimized className="production-photo" />
+              <Image src={t("image.printing")} alt="Mesin mencetak desain sublimasi untuk jersey MR Sport" fill sizes="(max-width: 800px) 100vw, 40vw" quality={100} unoptimized className="production-photo" />
               <div className="photo-overlay" />
               <div className="photo-title">
                 <span>PROSES PRODUKSI</span>
@@ -95,14 +93,13 @@ export default async function Home() {
         </Reveal>
         <Reveal delay={100}>
           <div className="why-copy">
-            <p className="eyebrow">03 — Kenapa MR Sport</p>
-            <h2>Solid dari<br /><em>awal.</em></h2>
-            <p>Kamu dapat partner yang paham: jersey bukan cuma baju. Ini hal yang kamu pakai bareng saat jatuh dan saat menang.</p>
+            <p className="eyebrow">{t("home.why.eyebrow")}</p>
+            <h2>{t("home.why.title")}<br /><em>{t("home.why.titleAccent")}</em></h2>
+            <p>{t("home.why.copy")}</p>
             <div className="feature-list">
-              <div><b>01</b><span><strong>10 hari kerja</strong><small>Deadline jelas. Update rutin. Tidak ada tebak-tebakan.</small></span></div>
-              <div><b>02</b><span><strong>Desain tanpa batas</strong><small>Mulai dari sketsa, referensi, atau cuma vibes. Kami bantu wujudkan.</small></span></div>
-              <div><b>03</b><span><strong>Printing sublimasi tajam</strong><small>Warna awet. Detail hidup. Tahan cuci berkali-kali.</small></span></div>
-              <div><b>04</b><span><strong>Minimal order 8 pcs</strong><small>Setiap order 12 pcs gratis 1 pcs dan berkelipatan.</small></span></div>
+              {whyItems.map((item, i) => (
+                <div key={i}><b>0{i + 1}</b><span><strong>{item.title}</strong><small>{item.text}</small></span></div>
+              ))}
             </div>
           </div>
         </Reveal>
@@ -110,21 +107,21 @@ export default async function Home() {
 
       <section className="split section" id="proses">
         <div className="split-art split-photo">
-          <Image src="/images/jahit.jpeg" alt="Proses menjahit jersey di tempat produksi MR Sport" fill sizes="(max-width: 800px) 100vw, 40vw" quality={100} unoptimized className="production-photo" />
+          <Image src={t("image.jahit")} alt="Proses menjahit jersey di tempat produksi MR Sport" fill sizes="(max-width: 800px) 100vw, 40vw" quality={100} unoptimized className="production-photo" />
           <div className="split-photo-overlay" />
           <div className="stamp">MR<br />SPORT</div>
           <div className="sample-text">CUSTOM<br /><em>IS OUR<br />STANDARD.</em></div>
         </div>
         <div className="split-copy">
-          <p className="eyebrow">04 — Cara kerja kami</p>
-          <h2>Dari vibes jadi<br /><em>identitas.</em></h2>
-          <p>Proses jelas. Komunikasi terus. Hasilnya? Jersey yang kamu pakai dengan bangga.</p>
+          <p className="eyebrow">{t("home.proses.eyebrow")}</p>
+          <h2>{t("home.proses.title")}<br /><em>{t("home.proses.titleAccent")}</em></h2>
+          <p>{t("home.proses.copy")}</p>
           <ol>
-            <li><b>01</b><span><strong>Konsultasi & desain</strong><small>Ceritakan kebutuhan tim, kami bantu wujudkan.</small></span></li>
-            <li><b>02</b><span><strong>Mockup & persetujuan</strong><small>Revisi sampai desain benar-benar pas.</small></span></li>
-            <li><b>03</b><span><strong>Produksi & kirim</strong><small>Diproduksi teliti, dikirim tepat waktu.</small></span></li>
+            {steps.map((step, i) => (
+              <li key={i}><b>0{i + 1}</b><span><strong>{step.title}</strong><small>{step.text}</small></span></li>
+            ))}
           </ol>
-          <Link className="text-link" href="/proses-produksi">Lihat lengkap <b>↗</b></Link>
+          <Link className="text-link" href="/proses-produksi">{t("home.proses.link")} <b>↗</b></Link>
         </div>
       </section>
 
@@ -132,67 +129,45 @@ export default async function Home() {
         <Reveal>
           <div className="section-head">
             <div>
-              <p className="eyebrow">05 — Penawaran custom jersey</p>
-              <h2>Pesan bersama.<br /><em>Untung bersama.</em></h2>
+              <p className="eyebrow">{t("home.offer.eyebrow")}</p>
+              <h2>{t("home.offer.title")}<br /><em>{t("home.offer.titleAccent")}</em></h2>
             </div>
-            <div className="section-intro"><p>Desain gratis untuk semua pesanan. Makin banyak pesanan, makin banyak yang kamu bawa pulang.</p></div>
+            <div className="section-intro"><p>{t("home.offer.intro")}</p></div>
           </div>
         </Reveal>
         <div className="card-grid">
-          <Reveal>
-            <article className="info-card">
-              <span className="num">01</span>
-              <b>Utama</b>
-              <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9 }}>
-                <li>Pembuatan minimal 12 pcs gratis 1 pcs</li>
-                <li>Gratis desain</li>
-              </ul>
-            </article>
-          </Reveal>
-          <Reveal delay={90}>
-            <article className="info-card">
-              <span className="num">02</span>
-              <b>Pilihan — minimal order 30 pcs</b>
-              <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9 }}>
-                <li>Free rompi 1 lusin</li>
-                <li>Free bendera tim</li>
-                <li>Free ban kapten</li>
-                <li>Diskon ongkir</li>
-                <li>Free bola</li>
-              </ul>
-            </article>
-          </Reveal>
-          <Reveal delay={180}>
-            <article className="info-card">
-              <span className="num">03</span>
-              <b>Tambahan</b>
-              <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9 }}>
-                <li>Pengerjaan 10–15 hari</li>
-                <li>Minimal order 8 pcs</li>
-              </ul>
-            </article>
-          </Reveal>
+          {offerCards.map((card, i) => (
+            <Reveal key={i} delay={i * 90}>
+              <article className="info-card">
+                <span className="num">0{i + 1}</span>
+                <b>{card.title}</b>
+                <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.9 }}>
+                  {card.items.map((line) => <li key={line}>{line}</li>)}
+                </ul>
+              </article>
+            </Reveal>
+          ))}
         </div>
-        <a className="button primary" href={wa} style={{ marginTop: 30 }}>Tanya paket tim kamu <b><WhatsAppIcon /></b></a>
+        <a className="button primary" href={wa} style={{ marginTop: 30 }}>{t("home.offer.button")} <b><WhatsAppIcon /></b></a>
       </section>
 
       <section className="social section">
         <div className="section-head">
-          <div><p className="eyebrow">06 — Kata mereka</p><h2>Sudah dipercaya<br /><em>banyak tim.</em></h2></div>
-          <p className="section-intro">Cerita asli dari tim yang sudah memakai jersey MR SPORT.</p>
+          <div><p className="eyebrow">{t("home.social.eyebrow")}</p><h2>{t("home.social.title")}<br /><em>{t("home.social.titleAccent")}</em></h2></div>
+          <p className="section-intro">{t("home.social.intro")}</p>
         </div>
         <TestimonialSlider />
       </section>
 
       <section className="faq section">
         <div className="faq-intro">
-          <p className="eyebrow">07 — FAQ</p>
-          <h2>Masih<br /><em>ragu?</em></h2>
-          <a className="text-link" href={wa}>Tanya langsung ke admin <b><WhatsAppIcon /></b></a>
+          <p className="eyebrow">{t("home.faq.eyebrow")}</p>
+          <h2>{t("home.faq.title")}<br /><em>{t("home.faq.titleAccent")}</em></h2>
+          <a className="text-link" href={wa}>{t("home.faq.link")} <b><WhatsAppIcon /></b></a>
         </div>
         <div className="faq-list">
-          {faqs.map((f) => (
-            <details key={f.q}>
+          {faqs.map((f, i) => (
+            <details key={i}>
               <summary>{f.q}<span>+</span></summary>
               <p>{f.a}</p>
             </details>
@@ -201,12 +176,12 @@ export default async function Home() {
       </section>
 
       <section className="cta">
-        <p className="eyebrow">Siap turun dengan identitas sendiri?</p>
-        <h2>Mulai dari satu<br /><em>chat.</em></h2>
-        <p>Tim kamu. Cerita kamu. Jersey yang benar-benar milik kamu.</p>
+        <p className="eyebrow">{t("home.cta.eyebrow")}</p>
+        <h2>{t("home.cta.title")}<br /><em>{t("home.cta.titleAccent")}</em></h2>
+        <p>{t("home.cta.copy")}</p>
         <div className="actions-cta">
-          <a className="button light" href={wa}>Chat sekarang <b><WhatsAppIcon /></b></a>
-          <Link className="button outline-light" href="/katalog">Lihat katalog</Link>
+          <a className="button light" href={wa}>{t("home.cta.button")} <b><WhatsAppIcon /></b></a>
+          <Link className="button outline-light" href="/katalog">{t("home.cta.button2")}</Link>
         </div>
       </section>
     </main>

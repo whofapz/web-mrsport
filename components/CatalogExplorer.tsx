@@ -3,14 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { JerseyItem } from "@/data/catalog";
-import { whatsappUrl } from "@/config/site";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 
-function orderLink(item: JerseyItem) {
-  return whatsappUrl(`Halo MR Sport, saya mau pesan desain ini:\n\nDesain: ${item.name}\nCatatan: ${item.note}\n\nMohon info harga dan estimasi produksinya.`);
-}
-
-export default function CatalogExplorer({ catalog }: { catalog: JerseyItem[] }) {
+export default function CatalogExplorer({ catalog, whatsapp }: { catalog: JerseyItem[]; whatsapp: string }) {
+  const orderLink = (item: JerseyItem) =>
+    `https://wa.me/${whatsapp}?text=${encodeURIComponent(`Halo MR Sport, saya mau pesan desain ini:\n\nDesain: ${item.name}\nCatatan: ${item.note}\n\nMohon info harga dan estimasi produksinya.`)}`;
   const [selected, setSelected] = useState<JerseyItem | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const modalRef = useRef<HTMLDivElement>(null);

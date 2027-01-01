@@ -1,15 +1,17 @@
 import Image from "next/image";
-import { whatsappUrl } from "@/config/site";
+import { getContent, contentText } from "@/lib/content";
+import { waLink } from "@/lib/wa";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 
-export default function Hero() {
-  const wa = whatsappUrl("Halo MR Sport, saya ingin konsultasi jersey custom.");
+export default async function Hero() {
+  const c = await getContent();
+  const wa = waLink(c, "Halo MR Sport, saya ingin konsultasi jersey custom.");
 
   return (
     <section className="hero" id="top">
       <Image
         className="hero-bg"
-        src="/images/background/b0cfe027-01ad-449b-9b9a-67bcd6f50c6e.jpeg"
+        src={contentText(c, "image.hero")}
         alt="Tim memakai jersey custom MR Sport Apparel"
         fill
         priority
@@ -17,12 +19,12 @@ export default function Hero() {
       />
       <div className="hero-overlay" aria-hidden="true" />
       <div className="hero-copy">
-        <p className="eyebrow">MR Sport Apparel · Segoroyoso, Bantul</p>
-        <h1>Jersey yang bikin<br /><em>tim kamu disegani.</em></h1>
-        <p className="lead">Jersey custom. Bukan cuma seragam, ini identitas yang kamu pakai saat beraktivitas bersama tim. Desain bebas, bahan solid, jadi dalam <strong>10 hari.</strong></p>
+        <p className="eyebrow">{contentText(c, "home.hero.kicker")}</p>
+        <h1>{contentText(c, "home.hero.title")}<br /><em>{contentText(c, "home.hero.titleAccent")}</em></h1>
+        <p className="lead">{contentText(c, "home.hero.lead")}</p>
         <div className="actions">
-          <a className="button primary" href={wa}>Mulai konsultasi <b><WhatsAppIcon /></b></a>
-          <a className="button ghost" href="#koleksi">Lihat koleksi <b>↓</b></a>
+          <a className="button primary" href={wa}>{contentText(c, "home.hero.cta")} <b><WhatsAppIcon /></b></a>
+          <a className="button ghost" href="#koleksi">{contentText(c, "home.hero.secondary")} <b>↓</b></a>
         </div>
         <div className="proof">
           <span><b>10</b><small>hari jadi</small></span>
