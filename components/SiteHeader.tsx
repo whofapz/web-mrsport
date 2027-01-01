@@ -5,16 +5,17 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import WhatsAppIcon from "@/components/WhatsAppIcon";
 
-const links = [
-  { href: "/katalog", label: "Katalog" },
-  { href: "/printing", label: "Printing" },
-  { href: "/sewa-jersey", label: "Sewa" },
-  { href: "/proses-produksi", label: "Proses" },
-  { href: "/partner", label: "Partner" },
-  { href: "/kontak", label: "Kontak" },
+export type NavLabels = Record<"katalog" | "printing" | "sewa" | "proses" | "partner" | "kontak", string>;
+const links: { href: string; key: keyof NavLabels; label: string }[] = [
+  { href: "/katalog", key: "katalog", label: "Katalog" },
+  { href: "/printing", key: "printing", label: "Printing" },
+  { href: "/sewa-jersey", key: "sewa", label: "Sewa" },
+  { href: "/proses-produksi", key: "proses", label: "Proses" },
+  { href: "/partner", key: "partner", label: "Partner" },
+  { href: "/kontak", key: "kontak", label: "Kontak" },
 ];
 
-export default function SiteHeader({ logo, wa }: { logo: string; wa: string }) {
+export default function SiteHeader({ logo, wa, labels }: { logo: string; wa: string; labels: NavLabels }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -36,7 +37,7 @@ export default function SiteHeader({ logo, wa }: { logo: string; wa: string }) {
 
       <nav className="nav-links">
         {links.map((l) => (
-          <Link key={l.href} href={l.href}>{l.label}</Link>
+          <Link key={l.href} href={l.href}>{labels[l.key] || l.label}</Link>
         ))}
       </nav>
 
@@ -50,7 +51,7 @@ export default function SiteHeader({ logo, wa }: { logo: string; wa: string }) {
         <nav>
           {links.map((l, i) => (
             <Link key={l.href} href={l.href} onClick={() => setOpen(false)} style={{ transitionDelay: `${80 + i * 40}ms` }}>
-              <small>0{i + 1}</small>{l.label}
+              <small>0{i + 1}</small>{labels[l.key] || l.label}
             </Link>
           ))}
         </nav>

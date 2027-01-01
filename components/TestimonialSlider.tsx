@@ -3,9 +3,7 @@
 import Image from "next/image";
 import { useRef } from "react";
 
-const testimonials = Array.from({ length: 7 }, (_, index) => `/images/testimonials/testimoni${index + 1}.jpeg`);
-
-export default function TestimonialSlider() {
+export default function TestimonialSlider({ images }: { images: string[] }) {
   const trackRef = useRef<HTMLDivElement>(null);
 
   function scroll(direction: number) {
@@ -17,9 +15,9 @@ export default function TestimonialSlider() {
   return (
     <div className="testimonial-slider">
       <div className="testimonial-grid" ref={trackRef} aria-label="Testimoni pelanggan">
-        {testimonials.map((src, index) => (
-          <figure className="testimonial" key={src}>
-            <Image src={src} alt={`Screenshot testimoni pelanggan ${index + 1}`} width={768} height={1792} />
+        {images.filter(Boolean).map((src, index) => (
+          <figure className="testimonial" key={`${src}-${index}`}>
+            <Image src={src} alt={`Screenshot testimoni pelanggan ${index + 1}`} width={768} height={1792} unoptimized />
           </figure>
         ))}
       </div>

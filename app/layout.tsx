@@ -12,33 +12,38 @@ const dmSans = DM_Sans({ subsets: ["latin"], variable: "--font-body", display: "
 const description =
   "Jersey custom di Jogja untuk tim yang serius. Desain bebas, printing sublimasi tajam, jadi 10 hari.";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
-  title: {
-    default: "MR Sport Apparel — Custom Jersey Jogja, 10 Hari Jadi",
-    template: "%s | MR Sport Apparel",
-  },
-  description,
-  keywords: [
-    "custom jersey jogja",
-    "konveksi jersey jogja",
-    "jersey printing jogja",
-    "sewa jersey jogja",
-    "konveksi bantul",
-    "jersey custom murah jogja",
-  ],
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    locale: "id_ID",
-    siteName: "MR Sport Apparel",
-    title: "MR Sport Apparel — Custom Jersey Jogja, 10 Hari Jadi",
-    description,
-    url: "/",
-  },
-  twitter: { card: "summary_large_image" },
-  robots: { index: true, follow: true },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getContent();
+  const seoTitle = contentText(c, "seo.home.title");
+  const seoDescription = contentText(c, "seo.home.description");
+  return {
+    metadataBase: new URL(site.url),
+    title: {
+      default: seoTitle,
+      template: "%s | MR Sport Apparel",
+    },
+    description: seoDescription,
+    keywords: [
+      "custom jersey jogja",
+      "konveksi jersey jogja",
+      "jersey printing jogja",
+      "sewa jersey jogja",
+      "konveksi bantul",
+      "jersey custom murah jogja",
+    ],
+    alternates: { canonical: "/" },
+    openGraph: {
+      type: "website",
+      locale: "id_ID",
+      siteName: "MR Sport Apparel",
+      title: seoTitle,
+      description: seoDescription,
+      url: "/",
+    },
+    twitter: { card: "summary_large_image" },
+    robots: { index: true, follow: true },
+  };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const c = await getContent();

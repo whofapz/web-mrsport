@@ -4,14 +4,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { supabase } from "@/lib/supabase";
 import type { JerseyItem } from "@/data/catalog";
-import { contentDefaults, homeFields, contactFields, printingFields, sewaFields, type ContentField } from "@/lib/content-schema";
+import { contentDefaults, homeFields, contactFields, printingFields, sewaFields, prosesFields, partnerFields, katalogFields, seoFields, type ContentField } from "@/lib/content-schema";
 
 const empty: JerseyItem = { id: "", name: "", base: "#8e1c2e", accent: "#0d0d0f", ink: "#f4f0e8", pattern: "stripe", number: "10", note: "", image: "" };
 const fieldStyle = { display: "block", width: "100%", padding: "11px", margin: "6px 0 14px", border: "1px solid #d1ccc3", background: "#fff", color: "#101012" };
 const tabs = [
   { id: "beranda", label: "Beranda" },
-  { id: "katalog", label: "Katalog" },
-  { id: "kontak", label: "Kontak" },
   { id: "halaman", label: "Halaman" },
 ] as const;
 type TabId = (typeof tabs)[number]["id"];
@@ -28,8 +26,8 @@ export default function AdminPage() {
   const [tab, setTab] = useState<TabId>("beranda");
   const [values, setValues] = useState<Record<string, string>>(contentDefaults);
   const [savedValues, setSavedValues] = useState<Record<string, string>>(contentDefaults);
-  const [previewPage, setPreviewPage] = useState<"beranda" | "kontak" | "katalog" | "printing" | "sewa">("beranda");
-  const [pageSection, setPageSection] = useState<"printing" | "sewa">("printing");
+  const [previewPage, setPreviewPage] = useState<"beranda" | "kontak" | "katalog" | "printing" | "sewa" | "proses" | "partner">("beranda");
+  const [pageSection, setPageSection] = useState<"katalog" | "kontak" | "printing" | "sewa" | "proses" | "partner" | "seo">("katalog");
   const [previewWidth, setPreviewWidth] = useState<"desktop" | "mobile">("desktop");
   const previewRef = useRef<HTMLIFrameElement>(null);
   const draftCatalog = useMemo(() => {
@@ -177,6 +175,7 @@ export default function AdminPage() {
     if (f.key === "image.printing") return "Kenapa MR Sport";
     if (f.key === "image.jahit") return "Proses";
     if (f.key === "image.sewa") return "Foto Sewa";
+    if (f.key.startsWith("image.testimoni")) return "Testimoni";
     if (f.key.startsWith("home.hero.")) return "Hero";
     if (f.key.startsWith("home.marquee.")) return "Marquee";
     if (f.key.startsWith("home.collection.")) return "Koleksi";
@@ -188,6 +187,8 @@ export default function AdminPage() {
     if (f.key.startsWith("home.faq")) return "FAQ";
     if (f.key.startsWith("home.cta.")) return "CTA Penutup";
     if (f.key.startsWith("kontak.")) return "Halaman Kontak";
+    if (f.key.startsWith("site.footer.")) return "Footer";
+    if (f.key.startsWith("site.nav.")) return "Menu Navigasi";
     if (f.key.startsWith("site.")) return "Info Kontak & Sosmed";
     if (f.key.startsWith("printing.hero.")) return "Hero";
     if (f.key.startsWith("printing.method")) return "Metode Printing";
@@ -196,6 +197,21 @@ export default function AdminPage() {
     if (f.key.startsWith("sewa.hero.")) return "Hero";
     if (f.key.startsWith("sewa.terms.")) return "Syarat & Ketentuan";
     if (f.key === "sewa.button") return "Tombol";
+    if (f.key.startsWith("proses.hero.")) return "Hero";
+    if (f.key.startsWith("proses.step")) return "Langkah Produksi";
+    if (f.key === "proses.note") return "Catatan";
+    if (f.key === "proses.button") return "Tombol";
+    if (f.key.startsWith("partner.hero.")) return "Hero";
+    if (f.key.startsWith("partner.perk")) return "Keuntungan";
+    if (f.key === "partner.button") return "Tombol";
+    if (f.key.startsWith("katalog.")) return "Halaman Katalog";
+    if (f.key.startsWith("seo.home.")) return "SEO Beranda";
+    if (f.key.startsWith("seo.katalog.")) return "SEO Katalog";
+    if (f.key.startsWith("seo.kontak.")) return "SEO Kontak";
+    if (f.key.startsWith("seo.printing.")) return "SEO Printing";
+    if (f.key.startsWith("seo.sewa.")) return "SEO Sewa";
+    if (f.key.startsWith("seo.proses.")) return "SEO Proses";
+    if (f.key.startsWith("seo.partner.")) return "SEO Partner";
     return "Lainnya";
   };
 
@@ -279,12 +295,13 @@ export default function AdminPage() {
     <header style={{ display: "flex", justifyContent: "space-between", gap: 20, alignItems: "center", marginBottom: 35 }}><div><p className="eyebrow">MR SPORT / ADMIN</p><h1 style={{ fontSize: 48 }}>Dashboard</h1><p>Login: {user}</p></div><button className="button dark" onClick={signOut}>Keluar</button></header>
     <p role="status">{message}</p>
     <nav style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 30 }}>
-      {tabs.map((tItem) => <button key={tItem.id} type="button" className="button" style={{ background: tab === tItem.id ? "var(--ink)" : "#fff", color: tab === tItem.id ? "#fff" : "var(--ink)" }} onClick={() => { setTab(tItem.id); setPreviewPage(tItem.id === "kontak" ? "kontak" : tItem.id === "katalog" ? "katalog" : tItem.id === "halaman" ? pageSection : "beranda"); }}>{tItem.label}</button>)}
+      {tabs.map((tItem) => <button key={tItem.id} type="button" className="button" style={{ background: tab === tItem.id ? "var(--ink)" : "#fff", color: tab === tItem.id ? "#fff" : "var(--ink)" }} onClick={() => { setTab(tItem.id); setPreviewPage(tItem.id === "halaman" && pageSection !== "seo" ? pageSection : "beranda"); }}>{tItem.label}</button>)}
     </nav>
 
     <div style={{ display: "grid", gridTemplateColumns: "minmax(340px, 1fr) minmax(0, 1.2fr)", gap: 30, alignItems: "start" }}>
     <div>
-    {tab === "katalog" && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: 35, alignItems: "start" }}>
+    {tab === "halaman" && pageSection === "katalog" && <>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: 35, alignItems: "start" }}>
       <form onSubmit={save} style={{ background: "#e7e0d6", padding: 24 }}>
         <h2 style={{ fontSize: 30, marginBottom: 20 }}>{editing ? "Edit desain" : "Tambah desain"}</h2>
         <label>ID unik<input required disabled={editing} pattern="[a-zA-Z0-9_-]+" title="Pakai huruf, angka, - atau _" value={form.id} onChange={(e) => setForm({ ...form, id: e.target.value })} style={fieldStyle} /></label>
@@ -302,17 +319,24 @@ export default function AdminPage() {
           </div>
         </article>)}
       </section>
-    </div>}
+    </div>
+    <h2 style={{ fontSize: 30, margin: "32px 0 18px" }}>Teks halaman katalog</h2>
+    {contentTab(katalogFields)}
+    </>}
 
     {tab === "beranda" && contentTab(homeFields)}
-    {tab === "kontak" && contentTab(contactFields)}
     {tab === "halaman" && <>
-      <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
-        {(["printing", "sewa"] as const).map((section) => (
-          <button key={section} type="button" className="button" style={{ background: pageSection === section ? "var(--ink)" : "#fff", color: pageSection === section ? "#fff" : "var(--ink)" }} onClick={() => { setPageSection(section); setPreviewPage(section); }}>{section === "printing" ? "Printing" : "Sewa Jersey"}</button>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
+        {(["katalog", "kontak", "printing", "sewa", "proses", "partner", "seo"] as const).map((section) => (
+          <button key={section} type="button" className="button" style={{ background: pageSection === section ? "var(--ink)" : "#fff", color: pageSection === section ? "#fff" : "var(--ink)" }} onClick={() => { setPageSection(section); if (section !== "seo") setPreviewPage(section); }}>{section === "katalog" ? "Katalog" : section === "kontak" ? "Kontak" : section === "printing" ? "Printing" : section === "sewa" ? "Sewa Jersey" : section === "proses" ? "Proses" : section === "partner" ? "Partner" : "SEO"}</button>
         ))}
       </div>
-      {pageSection === "printing" ? contentTab(printingFields) : contentTab(sewaFields)}
+      {pageSection === "kontak" && contentTab(contactFields)}
+      {pageSection === "printing" && contentTab(printingFields)}
+      {pageSection === "sewa" && contentTab(sewaFields)}
+      {pageSection === "proses" && contentTab(prosesFields)}
+      {pageSection === "partner" && contentTab(partnerFields)}
+      {pageSection === "seo" && contentTab(seoFields)}
     </>}
     </div>
     {previewPanel}

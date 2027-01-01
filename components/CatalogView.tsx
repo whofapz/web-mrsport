@@ -9,16 +9,17 @@ export default function CatalogView({ catalog, content }: { catalog: JerseyItem[
   const { values, catalog: draftCatalog } = useDraft();
   const c = values ? { ...content, ...values } : content;
   const items = draftCatalog ?? catalog;
+  const t = (key: string) => contentText(c, key);
   return (
     <main>
       <section className="page-hero">
-        <p className="eyebrow">Katalog</p>
-        <h1>Pilih contoh, <em>jadikan milik tim.</em></h1>
-        <p>{items.length} contoh desain siap diubah total: warna, logo, nama, dan nomor, sampai terasa benar-benar punya kamu. Klik desain buat lihat detail, atau langsung chat.</p>
+        <p className="eyebrow">{t("katalog.hero.kicker")}</p>
+        <h1>{t("katalog.hero.title")} <em>{t("katalog.hero.titleAccent")}</em></h1>
+        <p>{t("katalog.hero.text").replace("{n}", String(items.length))}</p>
       </section>
       <section className="section">
         <CatalogExplorer catalog={items} whatsapp={contentText(c, "site.whatsapp")} />
-        <p className="fine-print" style={{ marginTop: 30 }}>Semua desain adalah milik MR Sport Apparel. Tidak memakai logo klub atau brand lain. Contoh desain bisa disesuaikan warna, logo, nama, dan nomor sesuai kebutuhan tim.</p>
+        <p className="fine-print" style={{ marginTop: 30 }}>{t("katalog.fineprint")}</p>
       </section>
     </main>
   );

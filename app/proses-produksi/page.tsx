@@ -1,18 +1,12 @@
 import type { Metadata } from "next";
-import PageHero from "@/components/PageHero";
-import { getContent } from "@/lib/content";
-import { waLink } from "@/lib/wa";
-import WhatsAppIcon from "@/components/WhatsAppIcon";
+import ProsesView from "@/components/ProsesView";
+import { getContent, contentText } from "@/lib/content";
 
-export const metadata: Metadata = { title: "Proses Produksi Jersey 10 Hari", description: "Alur produksi jersey custom MR Sport Apparel: konsultasi, desain, mockup, DP, produksi, pelunasan, pengiriman. Estimasi 10 hari kerja." };
-const steps = [
-  ["Konsultasi", "Ceritakan kebutuhan tim: jumlah, bahan, dan deadline."],
-  ["Desain & mockup", "Tim desain menyiapkan mockup berdasarkan referensi kamu."],
-  ["Persetujuan", "Revisi sampai desain pas, lalu kamu setujui versi final."],
-  ["DP", "Produksi dimulai setelah DP diterima."],
-  ["Produksi", "Printing, jahit, dan quality check berjalan sesuai antrean."],
-  ["Pelunasan", "Sisa pembayaran diselesaikan sebelum pengiriman."],
-  ["Pengiriman", "Dikirim ke alamat tim atau diambil langsung di workshop."],
-];
+export async function generateMetadata(): Promise<Metadata> {
+  const c = await getContent();
+  return { title: contentText(c, "seo.proses.title"), description: contentText(c, "seo.proses.description") };
+}
 
-export default async function ProsesPage() { const wa = waLink(await getContent(), "Halo MR Sport, saya mau mulai pesan jersey. Deadline kebutuhan: "); return <main><PageHero kicker="Proses produksi" title="Tujuh langkah." accent="Sepuluh hari. Jelas." text="Setiap tahap punya update. Tidak ada tebak-tebakan jersey kamu sudah sampai mana." /><section className="section"><div className="card-grid" style={{ gridTemplateColumns: "repeat(2,1fr)" }}>{steps.map(([title, text], i) => <article className="info-card" key={title}><span className="num">LANGKAH 0{i + 1}</span><b>{title}</b><p>{text}</p></article>)}</div><p className="fine-print" style={{ marginTop: 25 }}>Estimasi 10 hari kerja dihitung setelah desain disetujui dan DP masuk. Jumlah besar atau musim ramai bisa lebih lama dan akan diinformasikan admin.</p><div style={{ marginTop: 50 }}><a className="button primary" href={wa}>Mulai dari langkah pertama <b><WhatsAppIcon /></b></a></div></section></main>; }
+export default async function ProsesPage() {
+  return <ProsesView content={await getContent()} />;
+}
